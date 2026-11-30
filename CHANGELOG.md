@@ -7,10 +7,32 @@
 ### Bug Fixes:
 
 - fix(kvstoreentry): write `--dir` verbose filenames and per-file upload errors to the command's output writer instead of bypassing it via process stdout.
+- fix(service-version): describe `--version` as draft-only in `stage` and `unstage` help ([#1320](https://github.com/fastly/cli/issues/1320))
+- fix(auth): ensure `fastly auth token` output is not corrupted by a version update notice written to stdout ([#1971](https://github.com/fastly/cli/pull/1971))
 
 ### Enhancements:
 
 ### Dependencies:
+- build(deps): `golang.org/x/crypto` from 0.58.0 to 0.59.0 ([#1987](https://github.com/fastly/cli/pull/1987))
+- build(deps): `github.com/hashicorp/cap` from 0.15.0 to 0.16.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+- build(deps): `github.com/minio/minlz` from 1.2.4 to 1.3.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+- build(deps): `golang.org/x/net` from 0.62.0 to 0.63.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+
+## [v17.2.0](https://github.com/fastly/cli/releases/tag/v17.2.0) (2026-11-17)
+
+### Bug Fixes:
+
+- fix(help): show command flags in `fastly help <subcommand>` matching `--help` ([#1972](https://github.com/fastly/cli/pull/1972))
+- fix(app): no token needed for exempt commands that take arguments ([#1979](https://github.com/fastly/cli/pull/1979))
+
+### Enhancements:
+
+- feat(vcl): add `vcl check`, `vcl run`, and `vcl serve` to compile and test VCL code ([#1964](https://github.com/fastly/cli/pull/1964))
+- feat(bot-management): add `bot-management` commands for managing workspaces, bot categories, and bots. ([#1922](https://github.com/fastly/cli/pull/1922))
+- feat(logging/fos): add `service logging fos` commands for Fastly Object Storage logging endpoints ([#1980](https://github.com/fastly/cli/pull/1980))
+
+### Dependencies:
+
 - build(deps): `golang.org/x/sys` from 0.49.0 to 0.50.0 ([#1973](https://github.com/fastly/cli/pull/1973))
 - build(deps): `golang.org/x/term` from 0.47.0 to 0.48.0 ([#1973](https://github.com/fastly/cli/pull/1973))
 - build(deps): `golang.org/x/mod` from 0.42.0 to 0.43.0 ([#1973](https://github.com/fastly/cli/pull/1973))
@@ -22,6 +44,7 @@
 - build(deps): `golang.org/x/oauth2` from 0.37.0 to 0.38.0 ([#1973](https://github.com/fastly/cli/pull/1973))
 - build(deps): `golang.org/x/text` from 0.43.0 to 0.44.0 ([#1973](https://github.com/fastly/cli/pull/1973))
 - build(deps): `github.com/fastly/go-fastly/v19` from 19.2.0 to 19.3.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.3.0 to 19.3.1 ([#1981](https://github.com/fastly/cli/pull/1981))
 
 ## [v17.1.0](https://github.com/fastly/cli/releases/tag/v17.1.0) (2026-11-12)
 
@@ -32,7 +55,6 @@
 ### Enhancements:
 
 - feat(service/backend): Add support for IAM authentication ([#1963](https://github.com/fastly/cli/pull/1963))
-- feat(vcl): add `vcl check`, `vcl run`, and `vcl serve` to compile and test VCL code ([#1964](https://github.com/fastly/cli/pull/1964))
 
 ### Dependencies:
 
