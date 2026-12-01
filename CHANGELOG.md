@@ -6,7 +6,6 @@
 
 ### Bug Fixes:
 
-- fix(kvstoreentry): write `--dir` verbose filenames and per-file upload errors to the command's output writer instead of bypassing it via process stdout.
 - fix(service-version): describe `--version` as draft-only in `stage` and `unstage` help ([#1320](https://github.com/fastly/cli/issues/1320))
 - fix(auth): ensure `fastly auth token` output is not corrupted by a version update notice written to stdout ([#1971](https://github.com/fastly/cli/pull/1971))
 
