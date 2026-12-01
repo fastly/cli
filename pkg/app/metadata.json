@@ -2651,6 +2651,25 @@
     }
   },
   "vcl": {
+    "check": {
+      "examples": [
+        {
+          "cmd": "fastly vcl check recv.vcl fetch.vcl deliver.vcl",
+          "description": "Name each file after the subroutine it provides, such as `recv.vcl` for `vcl_recv`. Include only the subroutine body, without the `sub vcl_recv { ... }` wrapper. The `vcl check` command reports compiler errors in `file:line: level: message` format and does not require a Fastly service or API token.",
+          "title": "Check VCL subroutines for compilation errors"
+        },
+        {
+          "cmd": "fastly vcl check --recv routing.vcl --fetch caching.vcl",
+          "description": "Use the `--recv` and `--fetch` flags to assign files to subroutines when the filenames do not match the subroutine names.",
+          "title": "Check VCL subroutines using custom filenames"
+        },
+        {
+          "cmd": "fastly vcl check recv.vcl --json",
+          "description": "Use the `--json` flag to read compiler diagnostics in a script or CI job. The command exits with a non-zero status if compilation fails.",
+          "title": "Check VCL subroutines and return diagnostics as JSON"
+        }
+      ]
+    },
     "condition": {
       "create": {
         "apis": [
@@ -2704,6 +2723,44 @@
           "https://www.fastly.com/documentation/reference/api/vcl-services/vcl#update-custom-vcl"
         ]
       }
+    },
+    "run": {
+      "examples": [
+        {
+          "cmd": "fastly vcl run recv.vcl deliver.vcl --path /old-blog",
+          "description": "The `vcl run` command sends a request through the VCL on a Fastly edge node and displays a response summary. Without the `--origin` flag, it uses [http-me.fastly.dev](https://http-me.fastly.dev), a test origin that echoes requests. Use the `--verbose` flag to display response headers, the subroutine trace, and origin fetches.",
+          "title": "Run a test request through VCL"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl --origin https://www.example.com --method POST --header \"Content-Type: application/json\" --body @payload.json",
+          "description": "Prefix the value of the `--body` flag with `@` to read the request body from a local file. Repeat the `--origin` flag to add backends named `F_origin_0`, `F_origin_1`, and so on. The first origin is the default backend.",
+          "title": "Run a POST request using a specified origin and a local file"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl --client-from japan",
+          "description": "Use the `--client-from` flag to test VCL that uses `client.geo.*` variables. The flag supports tab completion hints for the locations listed in `--help`.",
+          "title": "Run a test request from a specified country"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl fetch.vcl --path /logo.png --fresh-cache --json",
+          "description": "Use the `--fresh-cache` flag to start with an empty cache and the `--json` flag to return the result as JSON. To check for a cache hit on a cacheable response, repeat the request without `--fresh-cache`.",
+          "title": "Run a test request with an empty cache and return the result as JSON"
+        }
+      ]
+    },
+    "serve": {
+      "examples": [
+        {
+          "cmd": "fastly vcl serve recv.vcl fetch.vcl deliver.vcl --watch",
+          "description": "The `vcl serve` command starts a local proxy at `http://127.0.0.1:7676` and forwards requests through the VCL on a Fastly edge sandbox. The `--watch` flag reloads the VCL when one of the specified files changes. If compilation fails, the command reports the errors and continues serving the previous version.",
+          "title": "Serve VCL locally and reload when the specified files change"
+        },
+        {
+          "cmd": "fastly vcl serve recv.vcl --addr 127.0.0.1:8080 --origin https://www.example.com",
+          "description": "Use the `--addr` flag to bind the local proxy to a different address or port than the default `127.0.0.1:7676`, and use the `--origin` flag to forward origin fetches to your own server instead of the default [http-me.fastly.dev](https://http-me.fastly.dev) test origin.",
+          "title": "Serve VCL locally using a custom port and origin"
+        }
+      ]
     },
     "snippet": {
       "create": {
