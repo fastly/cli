@@ -86,6 +86,7 @@ type Diagnostic struct {
 type Diagnostics []Diagnostic
 
 func (d *Diagnostics) UnmarshalJSON(data []byte) error {
+	// Fiddle returns true when a subroutine has no diagnostics.
 	if string(data) == "true" {
 		*d = nil
 		return nil
