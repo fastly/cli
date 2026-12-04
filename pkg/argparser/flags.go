@@ -399,6 +399,22 @@ func ConvertBoolFromStringFlag(value string, argName string) (*bool, error) {
 	}
 }
 
+// ConvertNullableBoolFromStringFlag converts a string flag value into a
+// nullable boolean. "default" returns nil (no explicit value), while "true"
+// and "false" return the corresponding boolean.
+func ConvertNullableBoolFromStringFlag(value string, argName string) (*bool, error) {
+	switch value {
+	case "default":
+		return nil, nil
+	case "true":
+		return new(true), nil
+	case "false":
+		return new(false), nil
+	default:
+		return nil, fmt.Errorf("'%s' flag must be one of the following [default, true, false]", argName)
+	}
+}
+
 func ConvertOrderFromStringFlag(value string, argName string) (string, error) {
 	switch value {
 	case "asc":

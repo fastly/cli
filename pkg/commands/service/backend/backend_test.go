@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -185,6 +186,47 @@ func TestBackendCreate(t *testing.T) {
 				CreateBackendFn: createBackendOK,
 			},
 			WantError: "'prefer-ipv6' flag must be one of the following [true, false]",
+		},
+		// The following tests verify parsing of the --ssl-enable-pq-kex flag.
+		{
+			Args: "--service-id 123 --version 3 --address 127.0.0.1 --name www.test.com --ssl-enable-pq-kex=true",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CreateBackendFn: createBackendWithSSLEnablePQKEX(new(true)),
+			},
+			WantOutput: "Created backend www.test.com (service 123 version 3)",
+		},
+		{
+			Args: "--service-id 123 --version 3 --address 127.0.0.1 --name www.test.com --ssl-enable-pq-kex=false",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CreateBackendFn: createBackendWithSSLEnablePQKEX(new(false)),
+			},
+			WantOutput: "Created backend www.test.com (service 123 version 3)",
+		},
+		{
+			Args: "--service-id 123 --version 3 --address 127.0.0.1 --name www.test.com",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CreateBackendFn: createBackendWithSSLEnablePQKEX(nil),
+			},
+			WantOutput: "Created backend www.test.com (service 123 version 3)",
+		},
+		{
+			Args: "--service-id 123 --version 3 --address 127.0.0.1 --name www.test.com --ssl-enable-pq-kex=default",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CreateBackendFn: createBackendWithSSLEnablePQKEX(nil),
+			},
+			WantOutput: "Created backend www.test.com (service 123 version 3)",
+		},
+		{
+			Args: "--service-id 123 --version 3 --address 127.0.0.1 --name www.test.com --ssl-enable-pq-kex=invalid",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CreateBackendFn: createBackendOK,
+			},
+			WantError: "'ssl-enable-pq-kex' flag must be one of the following [default, true, false]",
 		},
 	}
 	testutil.RunCLIScenarios(t, []string{root.CommandName, sub.CommandName, "create"}, scenarios)
@@ -397,6 +439,61 @@ func TestBackendUpdate(t *testing.T) {
 				UpdateBackendFn: updateBackendOK,
 			},
 			WantError: "'prefer-ipv6' flag must be one of the following [true, false]",
+		},
+		// The following tests verify parsing of the --ssl-enable-pq-kex flag.
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --ssl-enable-pq-kex=true --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendWithSSLEnablePQKEX(fastly.NewNullable(true)),
+			},
+			WantOutput: "Updated backend  (service 123 version 4)",
+		},
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --ssl-enable-pq-kex=false --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendWithSSLEnablePQKEX(fastly.NewNullable(false)),
+			},
+			WantOutput: "Updated backend  (service 123 version 4)",
+		},
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --ssl-enable-pq-kex=default --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendWithSSLEnablePQKEX(fastly.NullValue[bool]()),
+			},
+			WantOutput: "Updated backend  (service 123 version 4)",
+		},
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --comment test --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendWithSSLEnablePQKEX(nil),
+			},
+			WantOutput: "Updated backend  (service 123 version 4)",
+		},
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --ssl-enable-pq-kex= --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendOK,
+			},
+			WantError: "'ssl-enable-pq-kex' flag must be one of the following [default, true, false]",
+		},
+		{
+			Args: "--service-id 123 --version 1 --name www.test.com --ssl-enable-pq-kex=invalid --autoclone",
+			API: &mock.API{
+				GetVersionFn:    testutil.GetVersion,
+				CloneVersionFn:  testutil.CloneVersionResult(4),
+				UpdateBackendFn: updateBackendOK,
+			},
+			WantError: "'ssl-enable-pq-kex' flag must be one of the following [default, true, false]",
 		},
 		{
 			Name: "validate --autoclone results in cloned service version",
@@ -640,6 +737,7 @@ var listBackendsJSONOutput = strings.TrimSpace(`
     "SSLCiphers": null,
     "SSLClientCert": null,
     "SSLClientKey": null,
+    "SSLEnablePQKEX": null,
     "SSLSNIHostname": null,
     "ServiceID": "123",
     "ServiceVersion": 1,
@@ -687,6 +785,7 @@ var listBackendsJSONOutput = strings.TrimSpace(`
     "SSLCiphers": null,
     "SSLClientCert": null,
     "SSLClientKey": null,
+    "SSLEnablePQKEX": null,
     "SSLSNIHostname": null,
     "ServiceID": "123",
     "ServiceVersion": 1,
@@ -736,6 +835,7 @@ var listBackendsVerboseOutput = strings.Join([]string{
 	"		SSL CA cert: ",
 	"		SSL client cert: ",
 	"		SSL client key: ",
+	"		SSL enable PQ KEX: unset",
 	"		SSL cert hostname: ",
 	"		SSL SNI hostname: ",
 	"		Min TLS version: ",
@@ -772,6 +872,7 @@ var listBackendsVerboseOutput = strings.Join([]string{
 	"		SSL CA cert: ",
 	"		SSL client cert: ",
 	"		SSL client key: ",
+	"		SSL enable PQ KEX: unset",
 	"		SSL cert hostname: ",
 	"		SSL SNI hostname: ",
 	"		Min TLS version: ",
@@ -828,6 +929,7 @@ var describeBackendOutput = strings.Join([]string{
 	"SSL CA cert: ",
 	"SSL client cert: ",
 	"SSL client key: ",
+	"SSL enable PQ KEX: unset",
 	"SSL cert hostname: ",
 	"SSL SNI hostname: ",
 	"Min TLS version: ",
@@ -847,6 +949,24 @@ func updateBackendOK(_ context.Context, i *fastly.UpdateBackendInput) (*fastly.B
 		Name:           i.NewName,
 		Comment:        i.Comment,
 	}, nil
+}
+
+func createBackendWithSSLEnablePQKEX(want *bool) func(context.Context, *fastly.CreateBackendInput) (*fastly.Backend, error) {
+	return func(ctx context.Context, i *fastly.CreateBackendInput) (*fastly.Backend, error) {
+		if !reflect.DeepEqual(i.SSLEnablePQKEX, want) {
+			return nil, fmt.Errorf("unexpected SSLEnablePQKEX: got %v, want %v", fastly.ToValue(i.SSLEnablePQKEX), fastly.ToValue(want))
+		}
+		return createBackendOK(ctx, i)
+	}
+}
+
+func updateBackendWithSSLEnablePQKEX(want *fastly.Nullable[bool]) func(context.Context, *fastly.UpdateBackendInput) (*fastly.Backend, error) {
+	return func(ctx context.Context, i *fastly.UpdateBackendInput) (*fastly.Backend, error) {
+		if !reflect.DeepEqual(i.SSLEnablePQKEX, want) {
+			return nil, fmt.Errorf("unexpected SSLEnablePQKEX: got %#v, want %#v", i.SSLEnablePQKEX, want)
+		}
+		return updateBackendOK(ctx, i)
+	}
 }
 
 func updateBackendError(_ context.Context, _ *fastly.UpdateBackendInput) (*fastly.Backend, error) {

@@ -419,3 +419,32 @@ func cloneVersionResult(version int) func(_ context.Context, i *fastly.CloneVers
 func errMatches(version int, err error) bool {
 	return err.Error() == fmt.Sprintf("service version %d is not editable", version)
 }
+
+func TestConvertNullableBoolFromStringFlag(t *testing.T) {
+	for _, tc := range []struct {
+		value   string
+		want    *bool
+		wantErr bool
+	}{
+		{value: "default", want: nil},
+		{value: "true", want: new(true)},
+		{value: "false", want: new(false)},
+		{value: "", wantErr: true},
+		{value: "null", wantErr: true},
+	} {
+		got, err := argparser.ConvertNullableBoolFromStringFlag(tc.value, "example")
+		if tc.wantErr {
+			if err == nil {
+				t.Errorf("%q: expected an error", tc.value)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("%q: unexpected error: %v", tc.value, err)
+			continue
+		}
+		if (got == nil) != (tc.want == nil) || (got != nil && *got != *tc.want) {
+			t.Errorf("%q: got %v, want %v", tc.value, got, tc.want)
+		}
+	}
+}
