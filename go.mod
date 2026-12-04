@@ -73,7 +73,7 @@ require (
 	github.com/klauspost/pgzip v1.3.0 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
-	github.com/peterhellberg/link v1.2.0 // indirect
+	github.com/peterhellberg/link v1.3.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.34 // indirect
 	github.com/ulikunitz/xz v0.5.17 // indirect
 	golang.org/x/net v0.63.0 // indirect
@@ -86,7 +86,7 @@ require (
 require (
 	4d63.com/optional v0.2.0
 	github.com/creack/pty v1.1.24
-	github.com/fastly/go-fastly/v19 v19.3.1
+	github.com/fastly/go-fastly/v19 v19.4.1
 	github.com/mholt/archives v0.1.5
 	github.com/mitchellh/go-ps v1.0.0
 )
