@@ -52,6 +52,7 @@ type UpdateCommand struct {
 	SSLCiphers          argparser.OptionalString
 	SSLClientCert       argparser.OptionalString
 	SSLClientKey        argparser.OptionalString
+	SSLEnablePQKEX      argparser.OptionalString
 	SSLSNIHostname      argparser.OptionalString
 	Shield              argparser.OptionalString
 	TCPKaEnable         argparser.OptionalString
@@ -128,6 +129,7 @@ func NewUpdateCommand(parent argparser.Registerer, g *global.Data) *UpdateComman
 	c.CmdClause.Flag("ssl-ciphers", "List of OpenSSL ciphers (https://www.openssl.org/docs/man1.0.2/man1/ciphers)").Action(c.SSLCiphers.Set).StringVar(&c.SSLCiphers.Value)
 	c.CmdClause.Flag("ssl-client-cert", "Client certificate attached to origin").Action(c.SSLClientCert.Set).StringVar(&c.SSLClientCert.Value)
 	c.CmdClause.Flag("ssl-client-key", "Client key attached to origin").Action(c.SSLClientKey.Set).StringVar(&c.SSLClientKey.Value)
+	c.CmdClause.Flag("ssl-enable-pq-kex", "Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. CDN services only; Compute services offer it by default. Use default to follow the platform default (currently disabled) [default, true, false]").Action(c.SSLEnablePQKEX.Set).StringVar(&c.SSLEnablePQKEX.Value)
 	c.CmdClause.Flag("ssl-sni-hostname", "Overrides ssl_hostname, but only for SNI in the handshake. Does not affect cert validation at all.").Action(c.SSLSNIHostname.Set).StringVar(&c.SSLSNIHostname.Value)
 	c.CmdClause.Flag("tcp-ka-enabled", "Enable TCP keepalive probes [true, false]").Action(c.TCPKaEnable.Set).StringVar(&c.TCPKaEnable.Value)
 	c.CmdClause.Flag("tcp-ka-interval", "Configure how long to wait between sending each TCP keepalive probe.").Action(c.TCPKaInterval.Set).IntVar(&c.TCPKaInterval.Value)
@@ -261,6 +263,16 @@ func (c *UpdateCommand) Exec(_ io.Reader, out io.Writer) error {
 
 	if c.SSLClientKey.WasSet {
 		input.SSLClientKey = &c.SSLClientKey.Value
+	}
+
+	if c.SSLEnablePQKEX.WasSet {
+		sslEnablePQKEX, err := argparser.ConvertNullableBoolFromStringFlag(c.SSLEnablePQKEX.Value, "ssl-enable-pq-kex")
+		if err != nil {
+			c.Globals.ErrLog.Add(err)
+			return err
+		}
+		// "default" yields nil, which ToNullable turns into an explicit null.
+		input.SSLEnablePQKEX = fastly.ToNullable(sslEnablePQKEX)
 	}
 
 	if c.SSLCertHostname.WasSet {

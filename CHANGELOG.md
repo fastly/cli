@@ -12,6 +12,8 @@
 
 ### Enhancements:
 
+- feat(backend): add `--ssl-enable-pq-kex` to `service backend create` and `update` ([#2001](https://github.com/fastly/cli/pull/2001))
+
 ### Dependencies:
 - build(deps): `golang.org/x/crypto` from 0.58.0 to 0.59.0 ([#1987](https://github.com/fastly/cli/pull/1987))
 - build(deps): `github.com/hashicorp/cap` from 0.15.0 to 0.16.0 ([#1991](https://github.com/fastly/cli/pull/1991))
@@ -23,6 +25,7 @@
 - build(deps): `github.com/zeebo/xxh3` from 1.1.1-0.20260908150653-f7225998cebf to 1.1.1-0.20261118193009-e05079abbd7d ([#1996](https://github.com/fastly/cli/pull/1996))
 - build(deps): `github.com/klauspost/compress` from 1.20.4 to 1.20.5 ([#1996](https://github.com/fastly/cli/pull/1996))
 - build(deps): `github.com/pierrec/lz4/v4` from 4.1.33 to 4.1.34 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.3.1 to 19.4.1 ([#2001](https://github.com/fastly/cli/pull/2001))
 
 ## [v17.2.0](https://github.com/fastly/cli/releases/tag/v17.2.0) (2026-11-17)
 
