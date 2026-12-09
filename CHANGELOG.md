@@ -13,6 +13,7 @@
 - build(deps): `github.com/spf13/afero` from 1.16.0 to 1.16.1 ([#2004](https://github.com/fastly/cli/pull/2004))
 - build(deps): `github.com/pierrec/lz4/v4` from 4.1.34 to 4.1.35 ([#2004](https://github.com/fastly/cli/pull/2004))
 - build(deps): `github.com/ulikunitz/xz` from 0.5.17 to 0.5.18 ([#2004](https://github.com/fastly/cli/pull/2004))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.4.1 to 19.5.0 ([#2008](https://github.com/fastly/cli/pull/2008))
 
 ## [v17.3.0](https://github.com/fastly/cli/releases/tag/v17.3.0) (2026-12-03)
 
