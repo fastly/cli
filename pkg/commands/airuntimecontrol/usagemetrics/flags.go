@@ -8,6 +8,10 @@ import (
 	"github.com/fastly/cli/pkg/argparser"
 )
 
+// knownSortValues lists the supported sort values, offered as
+// shell-completion hints for --sort.
+var knownSortValues = []string{"date", "-date"}
+
 // filterFlags holds the query filters shared by the list and export
 // operations.
 type filterFlags struct {
@@ -26,7 +30,7 @@ func (f *filterFlags) register(c argparser.Base) {
 	c.CmdClause.Flag("model", "Filter by AI model identifier").Action(f.model.Set).StringVar(&f.model.Value)
 	c.CmdClause.Flag("from", "Start of the time range (RFC 3339 format)").HintOptions("2026-07-28T19:24:50+00:00").TimeVar(time.RFC3339, &f.from)
 	c.CmdClause.Flag("to", "End of the time range (RFC 3339 format). Defaults to now").HintOptions("2026-07-28T19:24:50+00:00").TimeVar(time.RFC3339, &f.to)
-	c.CmdClause.Flag("sort", "Sort field. Prefix with '-' for descending order (e.g. \"-date\")").Default("date").Action(f.sort.Set).StringVar(&f.sort.Value)
+	c.CmdClause.Flag("sort", "Sort field. One of: date. Prefix with '-' for descending order (e.g. \"-date\")").Default("date").HintOptions(knownSortValues...).Action(f.sort.Set).StringVar(&f.sort.Value)
 }
 
 // input builds a usagemetrics.ListInput from the parsed flag values.
