@@ -60,6 +60,11 @@ func (c *ListCommand) Exec(_ io.Reader, out io.Writer) error {
 		return err
 	}
 
+	if c.Globals.Verbose() {
+		text.PrintUsageMetrics(out, data)
+		return nil
+	}
+
 	text.PrintUsageMetricsTbl(out, data)
 	return nil
 }

@@ -14,6 +14,10 @@ import (
 	"github.com/fastly/cli/pkg/text"
 )
 
+// knownSortValues lists the supported sort values, offered as
+// shell-completion hints for --sort.
+var knownSortValues = []string{"created_at", "-created_at", "updated_at", "-updated_at", "name", "-name"}
+
 // ListCommand calls the Fastly API to list provider connections.
 type ListCommand struct {
 	argparser.Base
@@ -36,7 +40,7 @@ func NewListCommand(parent argparser.Registerer, g *global.Data) *ListCommand {
 	// Optional.
 	c.CmdClause.Flag("include-deleted", "Include deleted provider connections").Action(c.includeDeleted.Set).BoolVar(&c.includeDeleted.Value)
 	c.RegisterFlagBool(c.JSONFlag()) // --json
-	c.CmdClause.Flag("sort", "Sort field. Prefix with '-' for descending order (e.g. \"-created_at\")").Default("created_at").Action(c.sort.Set).StringVar(&c.sort.Value)
+	c.CmdClause.Flag("sort", "Sort field. One of: created_at, updated_at, name. Prefix with '-' for descending order (e.g. \"-created_at\")").Default("created_at").HintOptions(knownSortValues...).Action(c.sort.Set).StringVar(&c.sort.Value)
 
 	return &c
 }
