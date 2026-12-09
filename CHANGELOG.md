@@ -4,7 +4,7 @@
 
 ### Breaking:
 
-- breaking(ai-runtime-control): add AI firewall support and remove `--limit` from `list` and `export` commands ([#1943](https://github.com/fastly/cli/pull/1943))
+- breaking(ai-runtime-control): add AI firewall support and remove `--limit` from `key list` and `session list` ([#1943](https://github.com/fastly/cli/pull/1943))
 
 ### Bug Fixes:
 
