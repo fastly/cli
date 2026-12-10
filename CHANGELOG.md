@@ -4,13 +4,20 @@
 
 ### Breaking:
 
-- breaking(ai-runtime-control): add AI firewall support and remove `--limit` from `key list` and `session list` ([#1943](https://github.com/fastly/cli/pull/1943))
-
 ### Bug Fixes:
 
 ### Enhancements:
 
 ### Dependencies:
+
+## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)
+
+### Breaking:
+
+- breaking(ai-runtime-control): add AI firewall support and remove `--limit` from `key list` and `session list` ([#1943](https://github.com/fastly/cli/pull/1943))
+
+### Dependencies:
+
 - build(deps): `golang.org/x/sys` from 0.50.0 to 0.51.0 ([#2004](https://github.com/fastly/cli/pull/2004))
 - build(deps): `github.com/spf13/afero` from 1.16.0 to 1.16.1 ([#2004](https://github.com/fastly/cli/pull/2004))
 - build(deps): `github.com/pierrec/lz4/v4` from 4.1.34 to 4.1.35 ([#2004](https://github.com/fastly/cli/pull/2004))
