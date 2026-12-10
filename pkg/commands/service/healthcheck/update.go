@@ -25,6 +25,7 @@ type UpdateCommand struct {
 	NewName          argparser.OptionalString
 	Comment          argparser.OptionalString
 	Method           argparser.OptionalString
+	Headers          argparser.OptionalStringSlice
 	Host             argparser.OptionalString
 	Path             argparser.OptionalString
 	HTTPVersion      argparser.OptionalString
@@ -62,6 +63,7 @@ func NewUpdateCommand(parent argparser.Registerer, g *global.Data) *UpdateComman
 	c.CmdClause.Flag("check-interval", "How often to run the healthcheck in milliseconds").Action(c.CheckInterval.Set).IntVar(&c.CheckInterval.Value)
 	c.CmdClause.Flag("comment", "A descriptive note").Action(c.Comment.Set).StringVar(&c.Comment.Value)
 	c.CmdClause.Flag("expected-response", "The status code expected from the host").Action(c.ExpectedResponse.Set).IntVar(&c.ExpectedResponse.Value)
+	c.CmdClause.Flag("header", headerFlagDesc).Action(c.Headers.Set).StringsVar(&c.Headers.Value)
 	c.CmdClause.Flag("host", "Which host to check").Action(c.Host.Set).StringVar(&c.Host.Value)
 	c.CmdClause.Flag("http-version", "Whether to use version 1.0 or 1.1 HTTP").Action(c.HTTPVersion.Set).StringVar(&c.HTTPVersion.Value)
 	c.CmdClause.Flag("initial", "When loading a config, the initial number of probes to be seen as OK").Action(c.Initial.Set).IntVar(&c.Initial.Value)
@@ -88,6 +90,12 @@ func NewUpdateCommand(parent argparser.Registerer, g *global.Data) *UpdateComman
 
 // Exec invokes the application logic for the command.
 func (c *UpdateCommand) Exec(_ io.Reader, out io.Writer) error {
+	if c.Headers.WasSet {
+		if err := validateHeaders(c.Headers.Value); err != nil {
+			return err
+		}
+	}
+
 	serviceID, serviceVersion, err := argparser.ServiceDetails(argparser.ServiceDetailsOpts{
 		Active:             optional.Of(false),
 		Locked:             optional.Of(false),
@@ -118,6 +126,9 @@ func (c *UpdateCommand) Exec(_ io.Reader, out io.Writer) error {
 	}
 	if c.Method.WasSet {
 		c.input.Method = &c.Method.Value
+	}
+	if c.Headers.WasSet {
+		c.input.Headers = &c.Headers.Value
 	}
 	if c.Host.WasSet {
 		c.input.Host = &c.Host.Value

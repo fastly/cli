@@ -8,6 +8,8 @@
 
 ### Enhancements:
 
+- feat(service/healthcheck): add a repeatable `--header` flag to `create` and `update`, and show headers in `describe` and `list --verbose` ([#1297](https://github.com/fastly/cli/issues/1297))
+
 ### Dependencies:
 
 ## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)

@@ -3,6 +3,7 @@ package text
 import (
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/segmentio/textio"
 
@@ -21,6 +22,7 @@ func PrintHealthCheck(out io.Writer, prefix string, h *fastly.HealthCheck) {
 	fmt.Fprintf(out, "Host: %s\n", fastly.ToValue(h.Host))
 	fmt.Fprintf(out, "Path: %s\n", fastly.ToValue(h.Path))
 	fmt.Fprintf(out, "HTTP version: %s\n", fastly.ToValue(h.HTTPVersion))
+	fmt.Fprintf(out, "Headers: %s\n", strings.Join(h.Headers, ", "))
 	fmt.Fprintf(out, "Timeout: %d\n", fastly.ToValue(h.Timeout))
 	fmt.Fprintf(out, "Check interval: %d\n", fastly.ToValue(h.CheckInterval))
 	fmt.Fprintf(out, "Expected response: %d\n", fastly.ToValue(h.ExpectedResponse))
