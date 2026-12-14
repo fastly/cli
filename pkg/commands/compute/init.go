@@ -807,7 +807,7 @@ func (c *InitCommand) PromptForStarterKit(kits []starterkit.Kit, in io.Reader, o
 		text.Output(out, "\n%s", text.Bold("Starter kit:"))
 		for i, kit := range kits {
 			fmt.Fprintf(out, "[%d] %s\n", i+1, text.Bold(kit.Name))
-			text.Indent(out, 4, "%s\n%s", kit.Description, kit.FromValue())
+			text.Indent(out, 4, "%s", kit.Description)
 		}
 		text.Info(out, "\nFor a complete list of Starter Kits:")
 		text.Indent(out, 4, "https://www.fastly.com/documentation/solutions/starters")
