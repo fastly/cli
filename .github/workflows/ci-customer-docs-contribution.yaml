@@ -36,7 +36,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: fastly/customer-documentation
-          ref: data-ingestion/secondary-repo-action
+          ref: production
           token: ${{ steps.github-token.outputs.token }}
           path: .data-ingestion-action
           sparse-checkout: .github/actions/data-ingestion
@@ -51,5 +51,5 @@ jobs:
           paths: |
             CHANGELOG.md
             usage.json
-          base: data-ingestion/secondary-repo-action
+          base: production
           token: ${{ steps.github-token.outputs.token }}
