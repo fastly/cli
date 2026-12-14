@@ -35,6 +35,7 @@
 ### Enhancements:
 
 - feat(backend): add `--ssl-enable-pq-kex` to `service backend create` and `update` ([#2001](https://github.com/fastly/cli/pull/2001))
+- docs(compute): improve `fastly compute init` command output readability ([#2010](https://github.com/fastly/cli/pull/2010))
 
 ### Dependencies:
 - build(deps): `golang.org/x/crypto` from 0.58.0 to 0.59.0 ([#1987](https://github.com/fastly/cli/pull/1987))
