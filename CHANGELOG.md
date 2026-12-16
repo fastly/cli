@@ -9,6 +9,15 @@
 ### Enhancements:
 
 ### Dependencies:
+- build(deps): `golang.org/x/term` from 0.48.0 to 0.49.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/crypto` from 0.59.0 to 0.61.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/mod` from 0.43.0 to 0.44.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/minio/minlz` from 1.3.1 to 1.3.2 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/zeebo/xxh3` from 1.1.1-0.20261118193009-e05079abbd7d to 1.1.1-0.20261202184556-c6fdb4dbc380 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/coreos/go-oidc/v3` from 3.21.0 to 3.22.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.31 to 0.0.32 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/net` from 0.63.0 to 0.64.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/text` from 0.44.0 to 0.45.0 ([#2013](https://github.com/fastly/cli/pull/2013))
 
 ## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)
 
