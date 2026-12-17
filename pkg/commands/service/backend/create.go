@@ -131,7 +131,7 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 	c.CmdClause.Flag("ssl-ciphers", "List of OpenSSL ciphers (https://www.openssl.org/docs/man1.0.2/man1/ciphers)").Action(c.sslCiphers.Set).StringVar(&c.sslCiphers.Value)
 	c.CmdClause.Flag("ssl-client-cert", "Client certificate attached to origin").Action(c.sslClientCert.Set).StringVar(&c.sslClientCert.Value)
 	c.CmdClause.Flag("ssl-client-key", "Client key attached to origin").Action(c.sslClientKey.Set).StringVar(&c.sslClientKey.Value)
-	c.CmdClause.Flag("ssl-enable-pq-kex", "Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. CDN services only; Compute services offer it by default. Use default to follow the platform default (currently disabled) [default, true, false]").Action(c.sslEnablePQKEX.Set).StringVar(&c.sslEnablePQKEX.Value)
+	c.CmdClause.Flag("ssl-enable-pq-kex", "Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. CDN services only; Compute services offer it by default. Use `default` to follow the platform default [default, true, false]").Action(c.sslEnablePQKEX.Set).StringVar(&c.sslEnablePQKEX.Value)
 	c.CmdClause.Flag("ssl-sni-hostname", "Overrides ssl_hostname, but only for SNI in the handshake. Does not affect cert validation at all.").Action(c.sslSNIHostname.Set).StringVar(&c.sslSNIHostname.Value)
 	c.CmdClause.Flag("tcp-ka-enabled", "Enable TCP keepalive probes [true, false]").Action(c.tcpKaEnable.Set).StringVar(&c.tcpKaEnable.Value)
 	c.CmdClause.Flag("tcp-ka-interval", "Configure how long to wait between sending each TCP keepalive probe.").Action(c.tcpKaInterval.Set).IntVar(&c.tcpKaInterval.Value)
