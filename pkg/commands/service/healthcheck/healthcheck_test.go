@@ -3,7 +3,9 @@ package healthcheck_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,6 +43,36 @@ func TestHealthCheckCreate(t *testing.T) {
 				CreateHealthCheckFn: createHealthCheckOK,
 			},
 			WantOutput: "Created healthcheck www.test.com (service 123 version 4)",
+		},
+		{
+			Name: "validate --header values are sent to the API",
+			Args: "--service-id 123 --version 1 --name www.test.com --autoclone --header X-Foo:bar --header X-Baz:qux",
+			API: &mock.API{
+				GetVersionFn:        testutil.GetVersion,
+				CloneVersionFn:      testutil.CloneVersionResult(4),
+				CreateHealthCheckFn: createHealthCheckWantHeaders([]string{"X-Foo:bar", "X-Baz:qux"}),
+			},
+			WantOutput: "Created healthcheck www.test.com (service 123 version 4)",
+		},
+		{
+			Name: "validate headers are not sent when --header is omitted",
+			Args: "--service-id 123 --version 1 --name www.test.com --autoclone",
+			API: &mock.API{
+				GetVersionFn:        testutil.GetVersion,
+				CloneVersionFn:      testutil.CloneVersionResult(4),
+				CreateHealthCheckFn: createHealthCheckWantHeaders(nil),
+			},
+			WantOutput: "Created healthcheck www.test.com (service 123 version 4)",
+		},
+		{
+			Name:      "validate --header without a colon is rejected",
+			Args:      "--service-id 123 --version 1 --name www.test.com --autoclone --header X-Foo",
+			WantError: `invalid --header value "X-Foo"`,
+		},
+		{
+			Name:      "validate --header without a name is rejected",
+			Args:      "--service-id 123 --version 1 --name www.test.com --autoclone --header :bar",
+			WantError: `invalid --header value ":bar"`,
 		},
 	}
 	testutil.RunCLIScenarios(t, []string{root.CommandName, sub.CommandName, "create"}, scenarios)
@@ -158,6 +190,31 @@ func TestHealthCheckUpdate(t *testing.T) {
 			},
 			WantOutput: "Updated healthcheck www.example.com (service 123 version 4)",
 		},
+		{
+			Name: "validate --header values are sent to the API",
+			Args: "--service-id 123 --version 1 --name www.test.com --new-name www.example.com --autoclone --header X-Foo:bar --header X-Baz:qux",
+			API: &mock.API{
+				GetVersionFn:        testutil.GetVersion,
+				CloneVersionFn:      testutil.CloneVersionResult(4),
+				UpdateHealthCheckFn: updateHealthCheckWantHeaders([]string{"X-Foo:bar", "X-Baz:qux"}),
+			},
+			WantOutput: "Updated healthcheck www.example.com (service 123 version 4)",
+		},
+		{
+			Name: "validate headers are not sent when --header is omitted",
+			Args: "--service-id 123 --version 1 --name www.test.com --new-name www.example.com --autoclone",
+			API: &mock.API{
+				GetVersionFn:        testutil.GetVersion,
+				CloneVersionFn:      testutil.CloneVersionResult(4),
+				UpdateHealthCheckFn: updateHealthCheckWantHeaders(nil),
+			},
+			WantOutput: "Updated healthcheck www.example.com (service 123 version 4)",
+		},
+		{
+			Name:      "validate --header without a colon is rejected",
+			Args:      "--service-id 123 --version 1 --name www.test.com --autoclone --header X-Foo",
+			WantError: `invalid --header value "X-Foo"`,
+		},
 	}
 	testutil.RunCLIScenarios(t, []string{root.CommandName, sub.CommandName, "update"}, scenarios)
 }
@@ -200,6 +257,41 @@ func createHealthCheckOK(_ context.Context, i *fastly.CreateHealthCheckInput) (*
 		Host:           new("www.test.com"),
 		Path:           new("/health"),
 	}, nil
+}
+
+// createHealthCheckWantHeaders returns a mock that fails unless the input
+// headers match want. A nil want means no headers should be sent.
+func createHealthCheckWantHeaders(want []string) func(context.Context, *fastly.CreateHealthCheckInput) (*fastly.HealthCheck, error) {
+	return func(ctx context.Context, i *fastly.CreateHealthCheckInput) (*fastly.HealthCheck, error) {
+		if err := checkHeaders(i.Headers, want); err != nil {
+			return nil, err
+		}
+		return createHealthCheckOK(ctx, i)
+	}
+}
+
+// updateHealthCheckWantHeaders returns a mock that fails unless the input
+// headers match want. A nil want means no headers should be sent.
+func updateHealthCheckWantHeaders(want []string) func(context.Context, *fastly.UpdateHealthCheckInput) (*fastly.HealthCheck, error) {
+	return func(ctx context.Context, i *fastly.UpdateHealthCheckInput) (*fastly.HealthCheck, error) {
+		if err := checkHeaders(i.Headers, want); err != nil {
+			return nil, err
+		}
+		return updateHealthCheckOK(ctx, i)
+	}
+}
+
+func checkHeaders(got *[]string, want []string) error {
+	if want == nil {
+		if got != nil {
+			return fmt.Errorf("expected no headers, got %q", *got)
+		}
+		return nil
+	}
+	if got == nil || !slices.Equal(*got, want) {
+		return fmt.Errorf("expected headers %q, got %v", want, got)
+	}
+	return nil
 }
 
 func createHealthCheckError(_ context.Context, _ *fastly.CreateHealthCheckInput) (*fastly.HealthCheck, error) {
@@ -253,6 +345,7 @@ var listHealthChecksVerboseOutput = strings.Join([]string{
 	"		Host: www.test.com",
 	"		Path: /health",
 	"		HTTP version: ",
+	"		Headers: ",
 	"		Timeout: 0",
 	"		Check interval: 0",
 	"		Expected response: 0",
@@ -266,6 +359,7 @@ var listHealthChecksVerboseOutput = strings.Join([]string{
 	"		Host: www.example.com",
 	"		Path: /health",
 	"		HTTP version: ",
+	"		Headers: ",
 	"		Timeout: 0",
 	"		Check interval: 0",
 	"		Expected response: 0",
@@ -283,6 +377,7 @@ func getHealthCheckOK(_ context.Context, i *fastly.GetHealthCheckInput) (*fastly
 		Host:           new("www.test.com"),
 		Path:           new("/healthcheck"),
 		Comment:        new("test"),
+		Headers:        []string{"X-Foo: bar", "X-Baz: qux"},
 	}, nil
 }
 
@@ -299,6 +394,7 @@ var describeHealthCheckOutput = "\n" + strings.Join([]string{
 	"Host: www.test.com",
 	"Path: /healthcheck",
 	"HTTP version: ",
+	"Headers: X-Foo: bar, X-Baz: qux",
 	"Timeout: 0",
 	"Check interval: 0",
 	"Expected response: 0",

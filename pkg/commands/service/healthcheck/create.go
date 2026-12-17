@@ -26,6 +26,7 @@ type CreateCommand struct {
 	checkInterval    argparser.OptionalInt
 	comment          argparser.OptionalString
 	expectedResponse argparser.OptionalInt
+	headers          argparser.OptionalStringSlice
 	host             argparser.OptionalString
 	httpVersion      argparser.OptionalString
 	initial          argparser.OptionalInt
@@ -63,6 +64,7 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 	c.CmdClause.Flag("check-interval", "How often to run the healthcheck in milliseconds").Action(c.checkInterval.Set).IntVar(&c.checkInterval.Value)
 	c.CmdClause.Flag("comment", "A descriptive note").Action(c.comment.Set).StringVar(&c.comment.Value)
 	c.CmdClause.Flag("expected-response", "The status code expected from the host").Action(c.expectedResponse.Set).IntVar(&c.expectedResponse.Value)
+	c.CmdClause.Flag("header", headerFlagDesc).Action(c.headers.Set).StringsVar(&c.headers.Value)
 	c.CmdClause.Flag("host", "Which host to check").Action(c.host.Set).StringVar(&c.host.Value)
 	c.CmdClause.Flag("http-version", "Whether to use version 1.0 or 1.1 HTTP").Action(c.httpVersion.Set).StringVar(&c.httpVersion.Value)
 	c.CmdClause.Flag("initial", "When loading a config, the initial number of probes to be seen as OK").Action(c.initial.Set).IntVar(&c.initial.Value)
@@ -89,6 +91,12 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 
 // Exec invokes the application logic for the command.
 func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
+	if c.headers.WasSet {
+		if err := validateHeaders(c.headers.Value); err != nil {
+			return err
+		}
+	}
+
 	serviceID, serviceVersion, err := argparser.ServiceDetails(argparser.ServiceDetailsOpts{
 		Active:             optional.Of(false),
 		Locked:             optional.Of(false),
@@ -120,6 +128,9 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 	}
 	if c.method.WasSet {
 		input.Method = &c.method.Value
+	}
+	if c.headers.WasSet {
+		input.Headers = &c.headers.Value
 	}
 	if c.host.WasSet {
 		input.Host = &c.host.Value
