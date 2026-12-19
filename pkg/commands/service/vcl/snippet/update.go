@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"4d63.com/optional"
 
@@ -174,7 +174,7 @@ func (c *UpdateCommand) constructDynamicInput(serviceID string, _ int) (*fastly.
 		return nil, fmt.Errorf("error parsing arguments: must provide --snippet-id to update a dynamic VCL snippet")
 	}
 	if c.content.WasSet {
-		input.Content = fastly.ToPointer(argparser.Content(c.content.Value))
+		input.Content = new(argparser.Content(c.content.Value))
 	}
 
 	return &input, nil
@@ -201,7 +201,7 @@ func (c *UpdateCommand) constructInput(serviceID string, serviceVersion int) (*f
 		input.Priority = &c.priority.Value
 	}
 	if c.content.WasSet {
-		input.Content = fastly.ToPointer(argparser.Content(c.content.Value))
+		input.Content = new(argparser.Content(c.content.Value))
 	}
 	if c.location.WasSet {
 		location := fastly.SnippetType(c.location.Value)

@@ -44,6 +44,21 @@ func TestHelpSectionOrder(t *testing.T) {
 			args:     "compute publish --help",
 			sections: []string{"USAGE", "OPTIONAL FLAGS", "GLOBAL FLAGS", "SEE ALSO"},
 		},
+		{
+			name:     "verbose leaf help",
+			args:     "help service alert create",
+			sections: []string{"USAGE", "REQUIRED FLAGS", "OPTIONAL FLAGS", "GLOBAL FLAGS", "SEE ALSO"},
+		},
+		{
+			name:     "compact auth guide",
+			args:     "auth --help",
+			sections: []string{"USAGE", "COMMANDS", "GLOBAL FLAGS", "AUTH GUIDE", "SEE ALSO"},
+		},
+		{
+			name:     "verbose auth guide",
+			args:     "help auth",
+			sections: []string{"USAGE", "SUBCOMMANDS", "GLOBAL FLAGS", "AUTH GUIDE", "SEE ALSO"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -67,6 +82,9 @@ func TestHelpSectionOrder(t *testing.T) {
 			}
 
 			output := remediation.Prefix + stdout.String()
+			if count := strings.Count(output, "GLOBAL FLAGS"); count != 1 {
+				t.Fatalf("expected one global flags section, got %d:\n%s", count, output)
+			}
 			previousIndex := -1
 			for _, section := range tt.sections {
 				index := strings.Index(output, section)

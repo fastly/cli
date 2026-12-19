@@ -23,20 +23,12 @@ jobs:
       - name: "Fetch unshallow repo"
         run: git fetch --prune --unshallow
       - name: "Install Go"
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.26.x'
+          go-version-file: go.mod
           cache: false
-      - name: "Install Rust"
-        uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
-        with:
-          toolchain: stable
-          cache: false
-          rustflags: ""
-      - name: "Generate static app config"
-        run: make config
       - name: "Run GoReleaser"
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7.2.3
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           # goreleaser version (NOT goreleaser-action version)
           # update inline with the Makefile
@@ -45,7 +37,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: "Upload Homebrew formula as artifact"
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: homebrew-formula-${{ github.ref_name }}
           path: dist/homebrew/Formula/fastly.rb

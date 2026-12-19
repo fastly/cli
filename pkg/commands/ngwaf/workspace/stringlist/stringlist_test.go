@@ -13,8 +13,8 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/ngwaf/workspace"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/lists"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/scope"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/lists"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/scope"
 )
 
 const (
@@ -98,7 +98,7 @@ func TestStringListCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(stringlist)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(stringlist))),
 					},
 				},
 			},
@@ -240,7 +240,7 @@ func TestStringListGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(stringlist)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(stringlist))),
 					},
 				},
 			},
@@ -254,7 +254,7 @@ func TestStringListGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(stringlist)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(stringlist))),
 					},
 				},
 			},

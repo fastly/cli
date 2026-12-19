@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"github.com/fastly/cli/pkg/app"
 	"github.com/fastly/cli/pkg/commands/secretstore"
@@ -340,6 +340,26 @@ func TestListStoresCommand(t *testing.T) {
 			},
 			wantAPIInvoked: true,
 			wantOutput:     fstfmt.EncodeJSON([]fastly.SecretStore{stores.Data[0]}),
+		},
+		{
+			args: "list --json",
+			api: mock.API{
+				ListSecretStoresFn: func(_ context.Context, _ *fastly.ListSecretStoresInput) (*fastly.SecretStores, error) {
+					return &fastly.SecretStores{Data: []fastly.SecretStore{}}, nil
+				},
+			},
+			wantAPIInvoked: true,
+			wantOutput:     "[]\n",
+		},
+		{
+			args: "list --json",
+			api: mock.API{
+				ListSecretStoresFn: func(_ context.Context, _ *fastly.ListSecretStoresInput) (*fastly.SecretStores, error) {
+					return nil, nil
+				},
+			},
+			wantAPIInvoked: true,
+			wantOutput:     "[]\n",
 		},
 	}
 

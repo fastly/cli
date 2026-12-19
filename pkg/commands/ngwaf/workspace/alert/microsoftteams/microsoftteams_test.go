@@ -14,7 +14,7 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/ngwaf/workspace/alert/microsoftteams"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/workspaces/alerts/microsoftteams"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/workspaces/alerts/microsoftteams"
 )
 
 const (
@@ -57,7 +57,7 @@ func TestMicrosoftTeamsAlertCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusCreated,
 						Status:     http.StatusText(http.StatusCreated),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(teamsAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(teamsAlert))),
 					},
 				},
 			},
@@ -71,7 +71,7 @@ func TestMicrosoftTeamsAlertCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusCreated,
 						Status:     http.StatusText(http.StatusCreated),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(teamsAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(teamsAlert))),
 					},
 				},
 			},
@@ -218,7 +218,7 @@ func TestMicrosoftTeamsAlertGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(teamsAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(teamsAlert))),
 					},
 				},
 			},
@@ -232,7 +232,7 @@ func TestMicrosoftTeamsAlertGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(teamsAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(teamsAlert))),
 					},
 				},
 			},

@@ -6,14 +6,250 @@
 
 ### Bug Fixes:
 
-- fix(app): display global flags after command-specific sections in help output.
+- fix(app): display global flags after command-specific sections in help output. ([#1865](https://github.com/fastly/cli/pull/1865))
+
+### Enhancements:
+
+### Dependencies:
+- build(deps): `golang.org/x/term` from 0.48.0 to 0.49.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/crypto` from 0.59.0 to 0.61.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/mod` from 0.43.0 to 0.44.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/minio/minlz` from 1.3.1 to 1.3.2 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/zeebo/xxh3` from 1.1.1-0.20261118193009-e05079abbd7d to 1.1.1-0.20261202184556-c6fdb4dbc380 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/coreos/go-oidc/v3` from 3.21.0 to 3.22.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.31 to 0.0.32 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/net` from 0.63.0 to 0.64.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/text` from 0.44.0 to 0.45.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+
+## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)
+
+### Breaking:
+
+- breaking(ai-runtime-control): add AI firewall support and remove `--limit` from `key list` and `session list` ([#1943](https://github.com/fastly/cli/pull/1943))
+
+### Dependencies:
+
+- build(deps): `golang.org/x/sys` from 0.50.0 to 0.51.0 ([#2004](https://github.com/fastly/cli/pull/2004))
+- build(deps): `github.com/spf13/afero` from 1.16.0 to 1.16.1 ([#2004](https://github.com/fastly/cli/pull/2004))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.34 to 4.1.35 ([#2004](https://github.com/fastly/cli/pull/2004))
+- build(deps): `github.com/ulikunitz/xz` from 0.5.17 to 0.5.18 ([#2004](https://github.com/fastly/cli/pull/2004))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.4.1 to 19.5.0 ([#2008](https://github.com/fastly/cli/pull/2008))
+
+## [v17.3.0](https://github.com/fastly/cli/releases/tag/v17.3.0) (2026-12-03)
+
+### Bug Fixes:
+
+- fix(service-version): describe `--version` as draft-only in `stage` and `unstage` help ([#1320](https://github.com/fastly/cli/issues/1320))
+- fix(auth): ensure `fastly auth token` output is not corrupted by a version update notice written to stdout ([#1971](https://github.com/fastly/cli/pull/1971))
+- fix(vcl): show compile errors instead of failing with "cannot unmarshal bool", and report correct line numbers ([#1986](https://github.com/fastly/cli/pull/1986))
+
+### Enhancements:
+
+- feat(backend): add `--ssl-enable-pq-kex` to `service backend create` and `update` ([#2001](https://github.com/fastly/cli/pull/2001))
+- docs(compute): improve `fastly compute init` command output readability ([#2010](https://github.com/fastly/cli/pull/2010))
+
+### Dependencies:
+- build(deps): `golang.org/x/crypto` from 0.58.0 to 0.59.0 ([#1987](https://github.com/fastly/cli/pull/1987))
+- build(deps): `github.com/hashicorp/cap` from 0.15.0 to 0.16.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+- build(deps): `github.com/minio/minlz` from 1.2.4 to 1.3.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+- build(deps): `golang.org/x/net` from 0.62.0 to 0.63.0 ([#1991](https://github.com/fastly/cli/pull/1991))
+- build(deps): `github.com/klauspost/cpuid/v2` from 2.4.0 to 2.4.2 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/minio/minlz` from 1.3.0 to 1.3.1 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/spf13/afero` from 1.15.0 to 1.16.0 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/zeebo/xxh3` from 1.1.1-0.20260908150653-f7225998cebf to 1.1.1-0.20261118193009-e05079abbd7d ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/klauspost/compress` from 1.20.4 to 1.20.5 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.33 to 4.1.34 ([#1996](https://github.com/fastly/cli/pull/1996))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.3.1 to 19.4.1 ([#2001](https://github.com/fastly/cli/pull/2001))
+
+## [v17.2.0](https://github.com/fastly/cli/releases/tag/v17.2.0) (2026-11-17)
+
+### Bug Fixes:
+
+- fix(help): show command flags in `fastly help <subcommand>` matching `--help` ([#1972](https://github.com/fastly/cli/pull/1972))
+- fix(app): no token needed for exempt commands that take arguments ([#1979](https://github.com/fastly/cli/pull/1979))
+
+### Enhancements:
+
+- feat(vcl): add `vcl check`, `vcl run`, and `vcl serve` to compile and test VCL code ([#1964](https://github.com/fastly/cli/pull/1964))
+- feat(bot-management): add `bot-management` commands for managing workspaces, bot categories, and bots. ([#1922](https://github.com/fastly/cli/pull/1922))
+- feat(logging/fos): add `service logging fos` commands for Fastly Object Storage logging endpoints ([#1980](https://github.com/fastly/cli/pull/1980))
+
+### Dependencies:
+
+- build(deps): `golang.org/x/sys` from 0.49.0 to 0.50.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `golang.org/x/term` from 0.47.0 to 0.48.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `golang.org/x/mod` from 0.42.0 to 0.43.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/go-jose/go-jose/v4` from 4.1.6 to 4.1.9 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/minio/minlz` from 1.2.3 to 1.2.4 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/nwaples/rardecode/v2` from 2.4.5 to 2.4.6 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/andybalholm/brotli` from 1.2.7 to 1.2.8 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/klauspost/compress` from 1.20.3 to 1.20.4 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `golang.org/x/oauth2` from 0.37.0 to 0.38.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `golang.org/x/text` from 0.43.0 to 0.44.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.2.0 to 19.3.0 ([#1973](https://github.com/fastly/cli/pull/1973))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.3.0 to 19.3.1 ([#1981](https://github.com/fastly/cli/pull/1981))
+
+## [v17.1.0](https://github.com/fastly/cli/releases/tag/v17.1.0) (2026-11-12)
+
+### Bug Fixes:
+
+- fix(compute/serve): provide default `override_host` to Viceroy via temporary manifest and handle IPv6 hostnames ([#1940](https://github.com/fastly/cli/pull/1940))
+
+### Enhancements:
+
+- feat(service/backend): Add support for IAM authentication ([#1963](https://github.com/fastly/cli/pull/1963))
+
+### Dependencies:
+
+- build(deps): `github.com/fastly/go-fastly` from v18.1.0 to v19.0.0
+- build(deps): `github.com/fastly/go-fastly` from v19.0.0 to v19.1.0 ([#1963](https://github.com/fastly/cli/pull/1963))
+- build(deps): `github.com/hashicorp/cap` from 0.14.0 to 0.15.0 ([#1968](https://github.com/fastly/cli/pull/1968))
+- build(deps): `github.com/go-jose/go-jose/v4` from 4.1.4 to 4.1.6 ([#1968](https://github.com/fastly/cli/pull/1968))
+- build(deps): `golang.org/x/sync` from 0.24.0 to 0.25.0 ([#1968](https://github.com/fastly/cli/pull/1968))
+- build(deps): `github.com/fastly/go-fastly/v19` from 19.1.0 to 19.2.0 ([#1968](https://github.com/fastly/cli/pull/1968))
+- build(deps): `github.com/fastly/go-fastly` from v19.0.0 to v19.1.0 ([#1963](https://github.com/fastly/cli/pull/1963))
+
+## [v17.0.0](https://github.com/fastly/cli/releases/tag/v17.0.0) (2026-10-26)
+
+### Breaking:
+
+- breaking(ai-runtime-control): `key create` no longer accepts the `--user-id` flag, as it was removed from the API ([#1949](https://github.com/fastly/cli/pull/1949))
+- breaking(json): `--json` output for `ai-runtime-control usage-metrics list`, `ngwaf workspace list`, `ngwaf rule list` and `ngwaf workspace rule list` is now a bare array instead of an object with `data` and `meta` ([#1949](https://github.com/fastly/cli/pull/1949))
+
+### Bug Fixes:
+
+- fix(ai-runtime-control): update AI Runtime Control command descriptions to reflect the latest API references ([#1939](https://github.com/fastly/cli/pull/1939))
+
+### Enhancements:
+
+- feat(ngwaf): add `--autoEnableNewVirtualPatches` flag to `ngwaf workspace create` and `ngwaf workspace update` for Automated Virtual Patching, and show it in `ngwaf workspace get` ([#1953](https://github.com/fastly/cli/pull/1953))
+
+### Dependencies:
+
+- build(deps): `github.com/fastly/go-fastly` from v17.8.0 to v18.0.0 ([#1949](https://github.com/fastly/cli/pull/1949))
+- build(deps): `golang.org/x/term` from 0.46.0 to 0.47.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `golang.org/x/crypto` from 0.57.0 to 0.58.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `golang.org/x/mod` from 0.41.0 to 0.42.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `github.com/nwaples/rardecode/v2` from 2.4.2 to 2.4.5 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `github.com/klauspost/compress` from 1.20.1 to 1.20.3 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `github.com/klauspost/pgzip` from 1.2.7 to 1.3.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.30 to 0.0.31 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `golang.org/x/net` from 0.59.0 to 0.60.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `golang.org/x/text` from 0.42.0 to 0.43.0 ([#1944](https://github.com/fastly/cli/pull/1944))
+- build(deps): `github.com/minio/minlz` from 1.2.2 to 1.2.3 ([#1951](https://github.com/fastly/cli/pull/1951))
+- build(deps): `golang.org/x/net` from 0.60.0 to 0.61.0 ([#1951](https://github.com/fastly/cli/pull/1951))
+- build(deps): `github.com/fastly/go-fastly/v18` from 18.0.0 to 18.1.0 ([#1951](https://github.com/fastly/cli/pull/1951))
+
+## [v16.2.0](https://github.com/fastly/cli/releases/tag/v16.2.0) (2026-10-15)
+
+### Bug Fixes:
+
+- fix(secret-store): return `[]` instead of `null` when no secret stores exist ([#1892](https://github.com/fastly/cli/pull/1892))
+- fix(service): allow `service version validate` to use `FASTLY_SERVICE_ID` ([#1907](https://github.com/fastly/cli/pull/1907))
+- fix(compute): for `compute` subcommands, properly report a missing `name` in fastly.toml instead of "file not found" ([#1916](https://github.com/fastly/cli/pull/1916))
+- fix(compute): remove the hardcoded `-gc=conservative` flag from the tinygo build command. For `tinygo` versions below
+  `0.34`, this will not change behavior. For `0.34` and above, this switches to the default `precise` collector ([#1926](https://github.com/fastly/cli/pull/1926))
+
+### Enhancements:
+
+- feat(service/logging): add support for the 'public-key` flag for GCS logging ([#1925](https://github.com/fastly/cli/pull/1925))
+- feat(help): add -h short flag for --help. ([#1918](https://github.com/fastly/cli/pull/1918))
+- feat(routing-config): add CLI support for routing configs ([#1931](https://github.com/fastly/cli/pull/1931))
+- docs(compute): for `compute deploy` and `compute publish`, the `--version` help now says that the flag is optional and
+  defaults to the active version, or to the latest version if none is active. ([#1928](https://github.com/fastly/cli/pull/1928))
+
+### Dependencies:
+- build(deps): `github.com/andybalholm/brotli` from 1.2.3 to 1.2.4 ([#1913](https://github.com/fastly/cli/pull/1913))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.29 to 0.0.30 ([#1913](https://github.com/fastly/cli/pull/1913))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.29 to 4.1.30 ([#1913](https://github.com/fastly/cli/pull/1913))
+- build(deps): `github.com/fastly/go-fastly/v17` from 17.3.2 to 17.4.0 ([#1913](https://github.com/fastly/cli/pull/1913))
+- build(deps): `github.com/hashicorp/cap` from 0.13.0 to 0.14.0 ([#1919](https://github.com/fastly/cli/pull/1919))
+- build(deps): `github.com/hashicorp/go-uuid` from 1.0.3 to 1.0.4 ([#1919](https://github.com/fastly/cli/pull/1919))
+- build(deps): `github.com/ulikunitz/xz` from 0.5.16 to 0.5.17 ([#1919](https://github.com/fastly/cli/pull/1919))
+- build(deps): `github.com/fastly/go-fastly/v17` from 17.4.0 to 17.7.0 ([#1919](https://github.com/fastly/cli/pull/1919))
+- build(deps): `@xhmikosr/decompress` from 11.1.3 to 11.1.4 ([#1927](https://github.com/fastly/cli/pull/1927))
+- build(deps): `github.com/minio/minlz` from 1.2.0 to 1.2.1 ([#1929](https://github.com/fastly/cli/pull/1929))
+- build(deps): `github.com/andybalholm/brotli` from 1.2.4 to 1.2.6 ([#1929](https://github.com/fastly/cli/pull/1929))
+- build(deps): `github.com/klauspost/compress` from 1.20.0 to 1.20.1 ([#1929](https://github.com/fastly/cli/pull/1929))
+- build(deps): `github.com/klauspost/pgzip` from 1.2.6 to 1.2.7 ([#1929](https://github.com/fastly/cli/pull/1929))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.30 to 4.1.31 ([#1929](https://github.com/fastly/cli/pull/1929))
+- build(deps): `github.com/fastly/go-fastly/v17` from 17.7.0 to 17.8.0 ([#1929](https://github.com/fastly/cli/pull/1929))
+
+## [v16.1.0](https://github.com/fastly/cli/releases/tag/v16.1.0) (2026-09-14)
+
+### Enhancements:
+
+- feat(service/logging): add Log Explorer and Insights commands ([#1887](https://github.com/fastly/cli/pull/1887))
+- feat(ai-runtime-control): add support for AI Runtime Control ([#1901](https://github.com/fastly/cli/pull/1901))
+
+### Dependencies:
+- build(deps): `golang.org/x/crypto` from 0.54.0 to 0.55.0 ([#1888](https://github.com/fastly/cli/pull/1888))
+- build(deps): `golang.org/x/mod` from 0.38.0 to 0.39.0 ([#1888](https://github.com/fastly/cli/pull/1888))
+- build(deps): `github.com/stretchr/testify` from 1.11.1 to 1.12.0 ([#1888](https://github.com/fastly/cli/pull/1888))
+- build(deps): `golang.org/x/text` from 0.40.0 to 0.41.0 ([#1888](https://github.com/fastly/cli/pull/1888))
+- build(deps): `github.com/fastly/go-fastly` from 17.2.0 to 17.3.0 ([#1893](https://github.com/fastly/cli/pull/1893))
+- build(deps): `golang.org/x/mod` from 0.39.0 to 0.40.0 ([#1894](https://github.com/fastly/cli/pull/1894))
+- build(deps): `github.com/stretchr/testify` from 1.12.0 to 1.12.1 ([#1894](https://github.com/fastly/cli/pull/1894))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.27 to 0.0.28 ([#1894](https://github.com/fastly/cli/pull/1894))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.28 to 4.1.29 ([#1894](https://github.com/fastly/cli/pull/1894))
+- build(deps): `golang.org/x/net` from 0.57.0 to 0.58.0 ([#1894](https://github.com/fastly/cli/pull/1894))
+- build(deps): `github.com/nwaples/rardecode/v2` from 2.3.0 to 2.4.1 ([#1898](https://github.com/fastly/cli/pull/1898))
+- build(deps): `github.com/fastly/go-fastly` from 17.3.0 to 17.3.1 ([#1902](https://github.com/fastly/cli/pull/1902))
+- build(deps): `golang.org/x/sys` from 0.47.0 to 0.48.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `golang.org/x/mod` from 0.40.0 to 0.41.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `github.com/andybalholm/brotli` from 1.2.2 to 1.2.3 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `github.com/coreos/go-oidc/v3` from 3.20.0 to 3.21.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `github.com/klauspost/compress` from 1.19.2 to 1.20.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.28 to 0.0.29 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `golang.org/x/oauth2` from 0.36.0 to 0.37.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `golang.org/x/sync` from 0.22.0 to 0.23.0 ([#1904](https://github.com/fastly/cli/pull/1904))
+- build(deps): `github.com/fastly/go-fastly` from 17.3.0 to 17.3.1 ([#1902](https://github.com/fastly/cli/pull/1902))
+
+## [v16.0.0](https://github.com/fastly/cli/releases/tag/v16.0.0) (2026-08-13)
+
+### Bug Fixes:
+
+- fix(compute): Add bounds checking around starter kit selection to avoid a panic and provide a more useful error message ([#1879](https://github.com/fastly/cli/pull/1879))
+
+### Enhancements:
+
+- feat(compute/init): Offer all available starter kits for each language. ([#1846](https://github.com/fastly/cli/pull/1846))
+
+### Dependencies:
+
+- build(deps): `github.com/klauspost/compress` from 1.19.1 to 1.19.2 ([#1881](https://github.com/fastly/cli/pull/1881))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.27 to 4.1.28 ([#1881](https://github.com/fastly/cli/pull/1881))
+
+## [v15.6.0](https://github.com/fastly/cli/releases/tag/v15.6.0) (2026-08-07)
+
+### Bug Fixes:
+
+- fix(compute): add Python starter kit to the static config ([#1877](https://github.com/fastly/cli/pull/1877))
+
+### Enhancements:
+
+- feat(audit-log): add event-mapping command group ([#1875](https://github.com/fastly/cli/pull/1875))
+- feat(compute/serve): add `--experimental-websockets-passthrough` flag and `[local_server.websockets_passthrough]` section in `fastly.toml`, allowing local WebSocket passthrough to be disabled (it remains enabled by default)
+
+### Dependencies:
+
+- build(deps): `github.com/rogpeppe/go-internal` from 1.15.0 to 1.16.0 ([#1871](https://github.com/fastly/cli/pull/1871))
+
+## [v15.5.0](https://github.com/fastly/cli/releases/tag/v15.5.0) (2026-08-04)
+
+### Bug Fixes:
+
 - fix(service-version): support autoclone when staging a service version. ([#1850](https://github.com/fastly/cli/pull/1850))
 - fix(logging): the `placement` flag for all loggging commands can now be reset back to `null` by setting it's value to `""` when it was previously set to another value ([#1855](https://github.com/fastly/cli/pull/1855))
 - fix(profile): profiles can now be created and updated with service-limited tokens, which cannot access `/current_user` ([#1856](https://github.com/fastly/cli/pull/1856))
 
 ### Enhancements:
 
+- feat(compute/init): add support for Python language ([#1811](https://github.com/fastly/cli/pull/1811))
+- feat(integrations): Add support for Notification Service Integrations ([#1868](https://github.com/fastly/cli/pull/1868))
+
 ### Dependencies:
+
 - build(deps): `golang.org/x/crypto` from 0.53.0 to 0.54.0 ([#1847](https://github.com/fastly/cli/pull/1847))
 - build(deps): `github.com/bodgit/sevenzip` from 1.6.4 to 1.6.5 ([#1847](https://github.com/fastly/cli/pull/1847))
 - build(deps): `github.com/minio/minlz` from 1.1.1 to 1.2.0 ([#1847](https://github.com/fastly/cli/pull/1847))

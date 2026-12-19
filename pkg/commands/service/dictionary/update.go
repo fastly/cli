@@ -6,7 +6,7 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"4d63.com/optional"
 
@@ -112,7 +112,7 @@ func (c *UpdateCommand) Exec(_ io.Reader, out io.Writer) error {
 			})
 			return err
 		}
-		c.input.WriteOnly = fastly.ToPointer(fastly.Compatibool(writeOnly))
+		c.input.WriteOnly = new(fastly.Compatibool(writeOnly))
 	}
 
 	d, err := c.Globals.APIClient.UpdateDictionary(context.TODO(), &c.input)

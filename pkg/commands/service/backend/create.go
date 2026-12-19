@@ -5,7 +5,7 @@ import (
 	"io"
 	"net"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"4d63.com/optional"
 
@@ -31,6 +31,11 @@ type CreateCommand struct {
 	connectTimeout      argparser.OptionalInt
 	firstByteTimeout    argparser.OptionalInt
 	healthCheck         argparser.OptionalString
+	iamExternalID       argparser.OptionalString
+	iamProduct          argparser.OptionalString
+	iamRegion           argparser.OptionalString
+	iamRole             argparser.OptionalString
+	iamVendor           argparser.OptionalString
 	maxConn             argparser.OptionalInt
 	maxUse              argparser.OptionalInt
 	maxLifetime         argparser.OptionalInt
@@ -50,6 +55,7 @@ type CreateCommand struct {
 	sslCiphers          argparser.OptionalString
 	sslClientCert       argparser.OptionalString
 	sslClientKey        argparser.OptionalString
+	sslEnablePQKEX      argparser.OptionalString
 	sslSNIHostname      argparser.OptionalString
 	tcpKaEnable         argparser.OptionalString
 	tcpKaInterval       argparser.OptionalInt
@@ -90,6 +96,11 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 	c.CmdClause.Flag("connect-timeout", "How long to wait for a timeout in milliseconds").Action(c.connectTimeout.Set).IntVar(&c.connectTimeout.Value)
 	c.CmdClause.Flag("first-byte-timeout", "How long to wait for the first bytes in milliseconds").Action(c.firstByteTimeout.Set).IntVar(&c.firstByteTimeout.Value)
 	c.CmdClause.Flag("healthcheck", "The name of the healthcheck to use with this backend").Action(c.healthCheck.Set).StringVar(&c.healthCheck.Value)
+	c.CmdClause.Flag("iam-external-id", "If the backend is using IAM authentication and the IAM system policy requires a matching external identifier, it should match this value (your Fastly customer ID will be used if this is not set)").Action(c.iamExternalID.Set).StringVar(&c.iamExternalID.Value)
+	c.CmdClause.Flag("iam-product", "If the backend is using IAM authentication, the IAM signature will use this as the product element").Action(c.iamProduct.Set).StringVar(&c.iamProduct.Value)
+	c.CmdClause.Flag("iam-region", "If the backend is using IAM authentication, this region will be used for signing and access").Action(c.iamRegion.Set).StringVar(&c.iamRegion.Value)
+	c.CmdClause.Flag("iam-role", "If the backend is using IAM authentication, the fully qualified role string supplied by the storage vendor").Action(c.iamRole.Set).StringVar(&c.iamRole.Value)
+	c.CmdClause.Flag("iam-vendor", "A label that identifies the storage vendor. Providing a value enables IAM usage").Action(c.iamVendor.Set).StringVar(&c.iamVendor.Value)
 	c.CmdClause.Flag("max-conn", "Maximum number of connections").Action(c.maxConn.Set).IntVar(&c.maxConn.Value)
 	c.CmdClause.Flag("max-use", "Maximum number of requests allowed over a single, pooled HTTP keepalive connection to this backend; 0 is treated as unlimited.").Action(c.maxUse.Set).IntVar(&c.maxUse.Value)
 	c.CmdClause.Flag("max-lifetime", "Maximum time from creation (in milliseconds) that a pooled HTTP keepalive connection will be eligible for reuse; 0 is treated as unlimited.").Action(c.maxLifetime.Set).IntVar(&c.maxLifetime.Value)
@@ -120,6 +131,7 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 	c.CmdClause.Flag("ssl-ciphers", "List of OpenSSL ciphers (https://www.openssl.org/docs/man1.0.2/man1/ciphers)").Action(c.sslCiphers.Set).StringVar(&c.sslCiphers.Value)
 	c.CmdClause.Flag("ssl-client-cert", "Client certificate attached to origin").Action(c.sslClientCert.Set).StringVar(&c.sslClientCert.Value)
 	c.CmdClause.Flag("ssl-client-key", "Client key attached to origin").Action(c.sslClientKey.Set).StringVar(&c.sslClientKey.Value)
+	c.CmdClause.Flag("ssl-enable-pq-kex", "Whether to offer post-quantum key exchange for TLS 1.3 connections to this backend. CDN services only; Compute services offer it by default. Use `default` to follow the platform default [default, true, false]").Action(c.sslEnablePQKEX.Set).StringVar(&c.sslEnablePQKEX.Value)
 	c.CmdClause.Flag("ssl-sni-hostname", "Overrides ssl_hostname, but only for SNI in the handshake. Does not affect cert validation at all.").Action(c.sslSNIHostname.Set).StringVar(&c.sslSNIHostname.Value)
 	c.CmdClause.Flag("tcp-ka-enabled", "Enable TCP keepalive probes [true, false]").Action(c.tcpKaEnable.Set).StringVar(&c.tcpKaEnable.Value)
 	c.CmdClause.Flag("tcp-ka-interval", "Configure how long to wait between sending each TCP keepalive probe.").Action(c.tcpKaInterval.Set).IntVar(&c.tcpKaInterval.Value)
@@ -164,7 +176,7 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 		input.Address = &c.address.Value
 	}
 	if c.autoLoadBalance.WasSet {
-		input.AutoLoadbalance = fastly.ToPointer(fastly.Compatibool(c.autoLoadBalance.Value))
+		input.AutoLoadbalance = new(fastly.Compatibool(c.autoLoadBalance.Value))
 	}
 	if c.betweenBytesTimeout.WasSet {
 		input.BetweenBytesTimeout = &c.betweenBytesTimeout.Value
@@ -197,7 +209,7 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 		input.MinTLSVersion = &c.minTLSVersion.Value
 	}
 	if c.noSSLCheckCert.WasSet {
-		input.SSLCheckCert = fastly.ToPointer(fastly.Compatibool(false))
+		input.SSLCheckCert = new(fastly.Compatibool(false))
 	}
 	if c.overrideHost.WasSet {
 		input.OverrideHost = &c.overrideHost.Value
@@ -209,7 +221,7 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 			return err
 		}
 
-		input.PreferIPv6 = fastly.ToPointer(fastly.Compatibool(*preferIPv6))
+		input.PreferIPv6 = new(fastly.Compatibool(*preferIPv6))
 	}
 	if c.requestCondition.WasSet {
 		input.RequestCondition = &c.requestCondition.Value
@@ -225,7 +237,7 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 	}
 	if c.sslCheckCert.WasSet {
 		text.Deprecated("The Fastly API defaults `ssl_check_cert` to true. Use `--no-ssl-check-cert` to disable this setting.\n\n")
-		input.SSLCheckCert = fastly.ToPointer(fastly.Compatibool(c.sslCheckCert.Value))
+		input.SSLCheckCert = new(fastly.Compatibool(c.sslCheckCert.Value))
 	}
 	if c.sslCiphers.WasSet {
 		input.SSLCiphers = &c.sslCiphers.Value
@@ -235,6 +247,15 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 	}
 	if c.sslClientKey.WasSet {
 		input.SSLClientKey = &c.sslClientKey.Value
+	}
+	if c.sslEnablePQKEX.WasSet {
+		sslEnablePQKEX, err := argparser.ConvertNullableBoolFromStringFlag(c.sslEnablePQKEX.Value, "ssl-enable-pq-kex")
+		if err != nil {
+			c.Globals.ErrLog.Add(err)
+			return err
+		}
+
+		input.SSLEnablePQKEX = sslEnablePQKEX
 	}
 	if c.sslSNIHostname.WasSet {
 		input.SSLSNIHostname = &c.sslSNIHostname.Value
@@ -271,7 +292,7 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 		if c.Globals.Flags.Verbose {
 			text.Warning(out, "Use-ssl was set but no port was specified, using default port 443\n\n")
 		}
-		input.Port = fastly.ToPointer(443)
+		input.Port = new(443)
 	}
 
 	if input.Address != nil && !c.overrideHost.WasSet && !c.sslCertHostname.WasSet && !c.sslSNIHostname.WasSet {
@@ -291,6 +312,22 @@ func (c *CreateCommand) Exec(_ io.Reader, out io.Writer) error {
 		if c.sslSNIHostname.WasSet {
 			input.SSLSNIHostname = &c.sslSNIHostname.Value
 		}
+	}
+
+	if c.iamExternalID.WasSet {
+		input.IAMExternalID = &c.iamExternalID.Value
+	}
+	if c.iamProduct.WasSet {
+		input.IAMProduct = &c.iamProduct.Value
+	}
+	if c.iamRegion.WasSet {
+		input.IAMRegion = &c.iamRegion.Value
+	}
+	if c.iamRole.WasSet {
+		input.IAMRole = &c.iamRole.Value
+	}
+	if c.iamVendor.WasSet {
+		input.IAMVendor = &c.iamVendor.Value
 	}
 
 	b, err := c.Globals.APIClient.CreateBackend(context.TODO(), &input)

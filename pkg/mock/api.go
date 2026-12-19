@@ -4,7 +4,7 @@ import (
 	"context"
 	"crypto/ed25519"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 )
 
 // API is a mock implementation of api.Interface that's used for testing.
@@ -83,6 +83,12 @@ type API struct {
 	GetS3Fn    func(context.Context, *fastly.GetS3Input) (*fastly.S3, error)
 	UpdateS3Fn func(context.Context, *fastly.UpdateS3Input) (*fastly.S3, error)
 	DeleteS3Fn func(context.Context, *fastly.DeleteS3Input) error
+
+	CreateFOSFn func(context.Context, *fastly.CreateFOSInput) (*fastly.FOS, error)
+	ListFOSesFn func(context.Context, *fastly.ListFOSesInput) ([]*fastly.FOS, error)
+	GetFOSFn    func(context.Context, *fastly.GetFOSInput) (*fastly.FOS, error)
+	UpdateFOSFn func(context.Context, *fastly.UpdateFOSInput) (*fastly.FOS, error)
+	DeleteFOSFn func(context.Context, *fastly.DeleteFOSInput) error
 
 	CreateKinesisFn func(context.Context, *fastly.CreateKinesisInput) (*fastly.Kinesis, error)
 	ListKinesisFn   func(context.Context, *fastly.ListKinesisInput) ([]*fastly.Kinesis, error)
@@ -241,6 +247,8 @@ type API struct {
 
 	CreateManagedLoggingFn     func(context.Context, *fastly.CreateManagedLoggingInput) (*fastly.ManagedLogging, error)
 	GetLoggingEndpointErrorsFn func(context.Context, *fastly.LoggingEndpointErrorsInput) (*fastly.LoggingEndpointErrorsResponse, error)
+	GetLogRecordsFn            func(context.Context, *fastly.GetLogRecordsInput) (*fastly.LogRecordsResponse, error)
+	GetLogInsightsFn           func(context.Context, *fastly.GetLogInsightsInput) (*fastly.LogInsightsResponse, error)
 
 	GetGeneratedVCLFn func(context.Context, *fastly.GetGeneratedVCLInput) (*fastly.VCL, error)
 
@@ -346,6 +354,16 @@ type API struct {
 	CreateServiceAuthorizationFn func(context.Context, *fastly.CreateServiceAuthorizationInput) (*fastly.ServiceAuthorization, error)
 	UpdateServiceAuthorizationFn func(context.Context, *fastly.UpdateServiceAuthorizationInput) (*fastly.ServiceAuthorization, error)
 	DeleteServiceAuthorizationFn func(context.Context, *fastly.DeleteServiceAuthorizationInput) error
+
+	SearchIntegrationsFn            func(context.Context, *fastly.SearchIntegrationsInput) (*fastly.SearchIntegrationsResponse, error)
+	CreateIntegrationFn             func(context.Context, *fastly.CreateIntegrationInput) (*fastly.CreateIntegrationResponse, error)
+	GetIntegrationFn                func(context.Context, *fastly.GetIntegrationInput) (*fastly.Integration, error)
+	UpdateIntegrationFn             func(context.Context, *fastly.UpdateIntegrationInput) error
+	DeleteIntegrationFn             func(context.Context, *fastly.DeleteIntegrationInput) error
+	GetIntegrationTypesFn           func(context.Context) (*[]fastly.IntegrationType, error)
+	GetWebhookSigningKeyFn          func(context.Context, *fastly.GetWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error)
+	RotateWebhookSigningKeyFn       func(context.Context, *fastly.RotateWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error)
+	CreateMailinglistConfirmationFn func(context.Context, *fastly.CreateMailinglistConfirmationInput) error
 
 	CreateConfigStoreFn       func(context.Context, *fastly.CreateConfigStoreInput) (*fastly.ConfigStore, error)
 	DeleteConfigStoreFn       func(context.Context, *fastly.DeleteConfigStoreInput) error
@@ -722,6 +740,31 @@ func (m API) UpdateS3(ctx context.Context, i *fastly.UpdateS3Input) (*fastly.S3,
 // DeleteS3 implements Interface.
 func (m API) DeleteS3(ctx context.Context, i *fastly.DeleteS3Input) error {
 	return m.DeleteS3Fn(ctx, i)
+}
+
+// CreateFOS implements Interface.
+func (m API) CreateFOS(ctx context.Context, i *fastly.CreateFOSInput) (*fastly.FOS, error) {
+	return m.CreateFOSFn(ctx, i)
+}
+
+// ListFOSes implements Interface.
+func (m API) ListFOSes(ctx context.Context, i *fastly.ListFOSesInput) ([]*fastly.FOS, error) {
+	return m.ListFOSesFn(ctx, i)
+}
+
+// GetFOS implements Interface.
+func (m API) GetFOS(ctx context.Context, i *fastly.GetFOSInput) (*fastly.FOS, error) {
+	return m.GetFOSFn(ctx, i)
+}
+
+// UpdateFOS implements Interface.
+func (m API) UpdateFOS(ctx context.Context, i *fastly.UpdateFOSInput) (*fastly.FOS, error) {
+	return m.UpdateFOSFn(ctx, i)
+}
+
+// DeleteFOS implements Interface.
+func (m API) DeleteFOS(ctx context.Context, i *fastly.DeleteFOSInput) error {
+	return m.DeleteFOSFn(ctx, i)
 }
 
 // CreateKinesis implements Interface.
@@ -1379,6 +1422,16 @@ func (m API) GetLoggingEndpointErrors(ctx context.Context, i *fastly.LoggingEndp
 	return m.GetLoggingEndpointErrorsFn(ctx, i)
 }
 
+// GetLogRecords implements Interface.
+func (m API) GetLogRecords(ctx context.Context, i *fastly.GetLogRecordsInput) (*fastly.LogRecordsResponse, error) {
+	return m.GetLogRecordsFn(ctx, i)
+}
+
+// GetLogInsights implements Interface.
+func (m API) GetLogInsights(ctx context.Context, i *fastly.GetLogInsightsInput) (*fastly.LogInsightsResponse, error) {
+	return m.GetLogInsightsFn(ctx, i)
+}
+
 // GetGeneratedVCL implements Interface.
 func (m API) GetGeneratedVCL(ctx context.Context, i *fastly.GetGeneratedVCLInput) (*fastly.VCL, error) {
 	return m.GetGeneratedVCLFn(ctx, i)
@@ -1817,6 +1870,51 @@ func (m API) UpdateServiceAuthorization(ctx context.Context, i *fastly.UpdateSer
 // DeleteServiceAuthorization implements Interface.
 func (m API) DeleteServiceAuthorization(ctx context.Context, i *fastly.DeleteServiceAuthorizationInput) error {
 	return m.DeleteServiceAuthorizationFn(ctx, i)
+}
+
+// SearchIntegrations implements Interface.
+func (m API) SearchIntegrations(ctx context.Context, i *fastly.SearchIntegrationsInput) (*fastly.SearchIntegrationsResponse, error) {
+	return m.SearchIntegrationsFn(ctx, i)
+}
+
+// CreateIntegration implements Interface.
+func (m API) CreateIntegration(ctx context.Context, i *fastly.CreateIntegrationInput) (*fastly.CreateIntegrationResponse, error) {
+	return m.CreateIntegrationFn(ctx, i)
+}
+
+// GetIntegration implements Interface.
+func (m API) GetIntegration(ctx context.Context, i *fastly.GetIntegrationInput) (*fastly.Integration, error) {
+	return m.GetIntegrationFn(ctx, i)
+}
+
+// UpdateIntegration implements Interface.
+func (m API) UpdateIntegration(ctx context.Context, i *fastly.UpdateIntegrationInput) error {
+	return m.UpdateIntegrationFn(ctx, i)
+}
+
+// DeleteIntegration implements Interface.
+func (m API) DeleteIntegration(ctx context.Context, i *fastly.DeleteIntegrationInput) error {
+	return m.DeleteIntegrationFn(ctx, i)
+}
+
+// GetIntegrationTypes implements Interface.
+func (m API) GetIntegrationTypes(ctx context.Context) (*[]fastly.IntegrationType, error) {
+	return m.GetIntegrationTypesFn(ctx)
+}
+
+// GetWebhookSigningKey implements Interface.
+func (m API) GetWebhookSigningKey(ctx context.Context, i *fastly.GetWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error) {
+	return m.GetWebhookSigningKeyFn(ctx, i)
+}
+
+// RotateWebhookSigningKey implements Interface.
+func (m API) RotateWebhookSigningKey(ctx context.Context, i *fastly.RotateWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error) {
+	return m.RotateWebhookSigningKeyFn(ctx, i)
+}
+
+// CreateMailinglistConfirmation implements Interface.
+func (m API) CreateMailinglistConfirmation(ctx context.Context, i *fastly.CreateMailinglistConfirmationInput) error {
+	return m.CreateMailinglistConfirmationFn(ctx, i)
 }
 
 // CreateConfigStore implements Interface.

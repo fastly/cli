@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"4d63.com/optional"
 
@@ -119,10 +119,10 @@ func (c *CreateCommand) constructInput(serviceID string, serviceVersion int) *fa
 		input.Name = &c.name.Value
 	}
 	if c.content.WasSet {
-		input.Content = fastly.ToPointer(argparser.Content(c.content.Value))
+		input.Content = new(argparser.Content(c.content.Value))
 	}
 	if c.main.WasSet {
-		input.Main = fastly.ToPointer(c.main.Value)
+		input.Main = new(c.main.Value)
 	}
 	return &input
 }

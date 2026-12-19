@@ -13,8 +13,8 @@ import (
 	sub2 "github.com/fastly/cli/pkg/commands/ngwaf/workspace/customsignal"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/scope"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/signals"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/scope"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/signals"
 )
 
 const (
@@ -68,7 +68,7 @@ func TestCustomSignalCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(customSignal)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(customSignal))),
 					},
 				},
 			},
@@ -194,7 +194,7 @@ func TestCustomSignalGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(customSignal)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(customSignal))),
 					},
 				},
 			},
@@ -208,7 +208,7 @@ func TestCustomSignalGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(customSignal)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(customSignal))),
 					},
 				},
 			},

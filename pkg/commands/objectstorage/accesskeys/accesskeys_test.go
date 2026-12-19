@@ -12,7 +12,7 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/objectstorage/accesskeys"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/objectstorage/accesskeys"
+	"github.com/fastly/go-fastly/v19/fastly/objectstorage/accesskeys"
 )
 
 const (
@@ -66,7 +66,7 @@ func TestAccessKeysCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(ak)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(ak))),
 					},
 				},
 			},
@@ -184,7 +184,7 @@ func TestAccessKeysGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(ak)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(ak))),
 					},
 				},
 			},
@@ -198,7 +198,7 @@ func TestAccessKeysGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(ak)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(ak))),
 					},
 				},
 			},

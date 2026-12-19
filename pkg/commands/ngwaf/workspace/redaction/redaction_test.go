@@ -13,7 +13,7 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/ngwaf/workspace/redaction"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/workspaces/redactions"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/workspaces/redactions"
 )
 
 const (
@@ -68,7 +68,7 @@ func TestRedactionCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(redaction)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(redaction))),
 					},
 				},
 			},
@@ -194,7 +194,7 @@ func TestRedactionRetrieve(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(redaction)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(redaction))),
 					},
 				},
 			},
@@ -208,7 +208,7 @@ func TestRedactionRetrieve(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(redaction)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(redaction))),
 					},
 				},
 			},

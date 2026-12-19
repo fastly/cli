@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"4d63.com/optional"
 
@@ -142,7 +142,7 @@ func (c *UpdateCommand) constructInput(serviceID string, serviceVersion int) *fa
 	input.ServiceVersion = serviceVersion
 
 	if c.format.WasSet {
-		input.Format = fastly.ToPointer(argparser.Content(c.format.Value))
+		input.Format = new(argparser.Content(c.format.Value))
 	}
 	if c.formatVersion.WasSet {
 		input.FormatVersion = &c.formatVersion.Value

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"github.com/fastly/cli/pkg/argparser"
 	fsterr "github.com/fastly/cli/pkg/errors"
@@ -125,6 +125,11 @@ func (c *DescribeCommand) print(out io.Writer, b *fastly.Backend) error {
 	fmt.Fprintf(out, "SSL CA cert: %v\n", fastly.ToValue(b.SSLCACert))
 	fmt.Fprintf(out, "SSL client cert: %v\n", fastly.ToValue(b.SSLClientCert))
 	fmt.Fprintf(out, "SSL client key: %v\n", fastly.ToValue(b.SSLClientKey))
+	if b.SSLEnablePQKEX == nil {
+		fmt.Fprintf(out, "SSL enable PQ KEX: unset\n")
+	} else {
+		fmt.Fprintf(out, "SSL enable PQ KEX: %v\n", fastly.ToValue(b.SSLEnablePQKEX))
+	}
 	fmt.Fprintf(out, "SSL cert hostname: %v\n", fastly.ToValue(b.SSLCertHostname))
 	fmt.Fprintf(out, "SSL SNI hostname: %v\n", fastly.ToValue(b.SSLSNIHostname))
 	fmt.Fprintf(out, "Min TLS version: %v\n", fastly.ToValue(b.MinTLSVersion))
@@ -139,6 +144,11 @@ func (c *DescribeCommand) print(out io.Writer, b *fastly.Backend) error {
 	fmt.Fprintf(out, "TCP KeepAlive Interval: %v\n", fastly.ToValue(b.TCPKeepAliveIntvl))
 	fmt.Fprintf(out, "TCP KeepAlive Probes: %v\n", fastly.ToValue(b.TCPKeepAliveProbes))
 	fmt.Fprintf(out, "TCP KeepAlive Timeout: %v\n", fastly.ToValue(b.TCPKeepAliveTime))
+	fmt.Fprintf(out, "IAM External ID: %v\n", fastly.ToValue(b.IAMExternalID))
+	fmt.Fprintf(out, "IAM Product: %v\n", fastly.ToValue(b.IAMProduct))
+	fmt.Fprintf(out, "IAM Region: %v\n", fastly.ToValue(b.IAMRegion))
+	fmt.Fprintf(out, "IAM Role: %v\n", fastly.ToValue(b.IAMRole))
+	fmt.Fprintf(out, "IAM Vendor: %v\n", fastly.ToValue(b.IAMVendor))
 
 	return nil
 }

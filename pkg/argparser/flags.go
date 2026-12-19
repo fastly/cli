@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"github.com/fastly/kingpin"
 
@@ -391,11 +391,27 @@ func (j *JSONOutput) WriteJSON(out io.Writer, value any) (bool, error) {
 func ConvertBoolFromStringFlag(value string, argName string) (*bool, error) {
 	switch value {
 	case "true":
-		return fastly.ToPointer(true), nil
+		return new(true), nil
 	case "false":
-		return fastly.ToPointer(false), nil
+		return new(false), nil
 	default:
 		return nil, fmt.Errorf("'%s' flag must be one of the following [true, false]", argName)
+	}
+}
+
+// ConvertNullableBoolFromStringFlag converts a string flag value into a
+// nullable boolean. "default" returns nil (no explicit value), while "true"
+// and "false" return the corresponding boolean.
+func ConvertNullableBoolFromStringFlag(value string, argName string) (*bool, error) {
+	switch value {
+	case "default":
+		return nil, nil
+	case "true":
+		return new(true), nil
+	case "false":
+		return new(false), nil
+	default:
+		return nil, fmt.Errorf("'%s' flag must be one of the following [default, true, false]", argName)
 	}
 }
 

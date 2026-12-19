@@ -304,6 +304,11 @@
           "title": "Initialize a new Compute package locally"
         },
         {
+          "cmd": "fastly compute init --from=starter-kit/javascript/typescript-default",
+          "description": "Use a [Compute starter kit](https://www.fastly.com/documentation/solutions/starters) as the source for your new package.",
+          "title": "Initialize a new Compute package locally using a Compute Starter Kit"
+        },
+        {
           "cmd": "fastly compute init --from=https://fiddle.fastly.dev/fiddle/0220c0d2",
           "description": "Any [Compute examples](https://www.fastly.com/documentation/solutions/examples) can be used as a source template for your new package.",
           "title": "Initialize a new Compute package locally using a remote package template"
@@ -485,6 +490,16 @@
     "update": {
       "apis": [
         "https://www.fastly.com/documentation/reference/api/domain-management/domains/#update-dm-domain"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly domain update --domain-id 1a2b3c4d --routing-config-id 5e6f7g8h",
+          "title": "Associate a domain with a routing config"
+        },
+        {
+          "cmd": "fastly domain update --domain-id 1a2b3c4d --routing-config-id nil",
+          "title": "Remove a domain's association with its routing config"
+        }
       ]
     }
   },
@@ -704,6 +719,33 @@
       "update": {
         "apis": [
           "https://www.fastly.com/documentation/reference/api/logging/elasticsearch#update-log-elasticsearch"
+        ]
+      }
+    },
+    "fos": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/logging/fos#create-log-fos"
+        ]
+      },
+      "delete": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/logging/fos#delete-log-fos"
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/logging/fos#get-log-fos"
+        ]
+      },
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/logging/fos#list-log-fos"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/logging/fos#update-log-fos"
         ]
       }
     },
@@ -2609,6 +2651,25 @@
     }
   },
   "vcl": {
+    "check": {
+      "examples": [
+        {
+          "cmd": "fastly vcl check recv.vcl fetch.vcl deliver.vcl",
+          "description": "Name each file after the subroutine it provides, such as `recv.vcl` for `vcl_recv`. Include only the subroutine body, without the `sub vcl_recv { ... }` wrapper. The `vcl check` command reports compiler errors in `file:line: level: message` format and does not require a Fastly service or API token.",
+          "title": "Check VCL subroutines for compilation errors"
+        },
+        {
+          "cmd": "fastly vcl check --recv routing.vcl --fetch caching.vcl",
+          "description": "Use the `--recv` and `--fetch` flags to assign files to subroutines when the filenames do not match the subroutine names.",
+          "title": "Check VCL subroutines using custom filenames"
+        },
+        {
+          "cmd": "fastly vcl check recv.vcl --json",
+          "description": "Use the `--json` flag to read compiler diagnostics in a script or CI job. The command exits with a non-zero status if compilation fails.",
+          "title": "Check VCL subroutines and return diagnostics as JSON"
+        }
+      ]
+    },
     "condition": {
       "create": {
         "apis": [
@@ -2662,6 +2723,44 @@
           "https://www.fastly.com/documentation/reference/api/vcl-services/vcl#update-custom-vcl"
         ]
       }
+    },
+    "run": {
+      "examples": [
+        {
+          "cmd": "fastly vcl run recv.vcl deliver.vcl --path /old-blog",
+          "description": "The `vcl run` command sends a request through the VCL on a Fastly edge node and displays a response summary. Without the `--origin` flag, it uses [http-me.fastly.dev](https://http-me.fastly.dev), a test origin that echoes requests. Use the `--verbose` flag to display response headers, the subroutine trace, and origin fetches.",
+          "title": "Run a test request through VCL"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl --origin https://www.example.com --method POST --header \"Content-Type: application/json\" --body @payload.json",
+          "description": "Prefix the value of the `--body` flag with `@` to read the request body from a local file. Repeat the `--origin` flag to add backends named `F_origin_0`, `F_origin_1`, and so on. The first origin is the default backend.",
+          "title": "Run a POST request using a specified origin and a local file"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl --client-from japan",
+          "description": "Use the `--client-from` flag to test VCL that uses `client.geo.*` variables. The flag supports tab completion hints for the locations listed in `--help`.",
+          "title": "Run a test request from a specified country"
+        },
+        {
+          "cmd": "fastly vcl run recv.vcl fetch.vcl --path /logo.png --fresh-cache --json",
+          "description": "Use the `--fresh-cache` flag to start with an empty cache and the `--json` flag to return the result as JSON. To check for a cache hit on a cacheable response, repeat the request without `--fresh-cache`.",
+          "title": "Run a test request with an empty cache and return the result as JSON"
+        }
+      ]
+    },
+    "serve": {
+      "examples": [
+        {
+          "cmd": "fastly vcl serve recv.vcl fetch.vcl deliver.vcl --watch",
+          "description": "The `vcl serve` command starts a local proxy at `http://127.0.0.1:7676` and forwards requests through the VCL on a Fastly edge sandbox. The `--watch` flag reloads the VCL when one of the specified files changes. If compilation fails, the command reports the errors and continues serving the previous version.",
+          "title": "Serve VCL locally and reload when the specified files change"
+        },
+        {
+          "cmd": "fastly vcl serve recv.vcl --addr 127.0.0.1:8080 --origin https://www.example.com",
+          "description": "Use the `--addr` flag to bind the local proxy to a different address or port than the default `127.0.0.1:7676`, and use the `--origin` flag to forward origin fetches to your own server instead of the default [http-me.fastly.dev](https://http-me.fastly.dev) test origin.",
+          "title": "Serve VCL locally using a custom port and origin"
+        }
+      ]
     },
     "snippet": {
       "create": {
@@ -2856,6 +2955,175 @@
       "apis": [
         "https://www.fastly.com/documentation/reference/api/observability/custom-dashboards/#update-an-existing-dashboard"
       ]
+    }
+  },
+  "integration": {
+    "list": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/observability/notifications/#search-integrations"
+      ]
+    },
+    "describe": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/observability/notifications/#get-an-integration"
+      ]
+    },
+    "delete": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/observability/notifications/#delete-an-integration"
+      ]
+    },
+    "list-types": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/observability/notifications/#get-integration-types"
+      ]
+    },
+    "datadog": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "jiraissue": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "jsm": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "opsgenie": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "splunkoncall": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "mail": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      },
+      "confirm": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-a-mailing-list-confirmation"
+        ]
+      }
+    },
+    "msteams": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "newrelic": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "pagerduty": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "slack": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      }
+    },
+    "webhook": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#create-an-integration"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#update-an-integration"
+        ]
+      },
+      "get-signing-key": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#get-a-webhook-signing-key"
+        ]
+      },
+      "rotate-signing-key": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/#rotate-a-webhook-signing-key"
+        ]
+      }
     }
   },
   "kv-store": {
@@ -3615,6 +3883,277 @@
       "https://www.fastly.com/documentation/reference/api/products/"
     ]
   },
+  "routing-config": {
+    "create": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#create-a-routing-config"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config create --name my-routing-config",
+          "title": "Create a new routing config"
+        }
+      ]
+    },
+    "describe": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#get-a-routing-config"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config describe --routing-config-id 1a2b3c4d",
+          "title": "Retrieve a single routing config by its identifier"
+        }
+      ]
+    },
+    "list": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#list-routing-configs"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config list",
+          "title": "List all routing configs"
+        }
+      ]
+    },
+    "delete": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#delete-a-routing-config"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config delete --routing-config-id 1a2b3c4d",
+          "description": "This fails if the routing config is still associated with any domain, even with --force. Unset the association first with `fastly domain update --domain-id <id> --routing-config-id nil`.",
+          "title": "Delete a routing config"
+        }
+      ]
+    },
+    "deploy": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#activate-the-draft"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config deploy --routing-config-id 1a2b3c4d",
+          "title": "Deploy the draft version of a routing config"
+        },
+        {
+          "cmd": "fastly routing-config activate --routing-config-id 1a2b3c4d",
+          "description": "`activate` is an alias for `deploy`.",
+          "title": "Deploy the draft version of a routing config using the 'activate' alias"
+        }
+      ]
+    },
+    "deactivate": {
+      "apis": [
+        "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#deactivate-a-routing-config"
+      ],
+      "examples": [
+        {
+          "cmd": "fastly routing-config deactivate --routing-config-id 1a2b3c4d",
+          "description": "This leaves the routing config without an active version, but does not unlink it from any domains. Run `fastly domain update --domain-id <id> --routing-config-id nil` to unset a domain's association.",
+          "title": "Deactivate a routing config, leaving it without an active version"
+        }
+      ]
+    },
+    "draft": {
+      "diff": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#get-the-draft-diff"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config draft diff --routing-config-id 1a2b3c4d",
+            "title": "Show the differences between a routing config's active and draft versions"
+          }
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#update-the-draft"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config draft update --routing-config-id 1a2b3c4d --comment \"adding a new path\"",
+            "title": "Set the comment on a routing config's draft version"
+          }
+        ]
+      },
+      "delete": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#discard-the-draft"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config draft delete --routing-config-id 1a2b3c4d",
+            "title": "Discard a routing config's draft version"
+          }
+        ]
+      }
+    },
+    "version": {
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#list-versions"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config version list --routing-config-id 1a2b3c4d",
+            "title": "List a routing config's inactive versions"
+          }
+        ]
+      },
+      "activate": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#reactivate-a-version"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config version activate --routing-config-id 1a2b3c4d --version-id 5e6f7g8h",
+            "title": "Reactivate a previous version of a routing config"
+          }
+        ]
+      },
+      "delete-inactive": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#delete-inactive-versions"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config version delete-inactive --routing-config-id 1a2b3c4d",
+            "title": "Permanently delete all inactive versions of a routing config"
+          }
+        ]
+      }
+    },
+    "path": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#create-a-path"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config path create --routing-config-id 1a2b3c4d --path /",
+            "title": "Create a path within a routing config"
+          }
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#get-a-path"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config path describe --routing-config-id 1a2b3c4d --path-id 5e6f7g8h",
+            "title": "Retrieve a single path by its identifier"
+          }
+        ]
+      },
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#list-paths"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config path list --routing-config-id 1a2b3c4d",
+            "title": "List paths within a routing config"
+          }
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#update-a-path"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config path update --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --path /new-path",
+            "title": "Update a path"
+          }
+        ]
+      },
+      "delete": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#delete-a-path"
+        ],
+        "examples": [
+          {
+            "cmd": "fastly routing-config path delete --routing-config-id 1a2b3c4d --path-id 5e6f7g8h",
+            "title": "Delete a path"
+          }
+        ]
+      },
+      "rule": {
+        "create": {
+          "apis": [
+            "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#create-a-rule"
+          ],
+          "examples": [
+            {
+              "cmd": "fastly routing-config path rule create --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --file rule.json",
+              "description": "Where rule.json contains `{\"action\": {\"type\": \"service\", \"value\": \"SU1Z0isxPaozGVKXdv0eY\"}}`, with no \"conditions\" field, to create the default (catch-all) rule for the path.",
+              "title": "Create the default (catch-all) rule for a path"
+            },
+            {
+              "cmd": "fastly routing-config path rule create --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --file rule.json",
+              "description": "Where rule.json contains `{\"action\": {\"type\": \"service\", \"value\": \"SU1Z0isxPaozGVKXdv0eY\"}, \"conditions\": [{\"type\": \"header\", \"key\": \"X-Test\", \"operator\": \"equals\", \"value\": \"1\"}]}`.",
+              "title": "Create a conditional rule within a path"
+            }
+          ]
+        },
+        "describe": {
+          "apis": [
+            "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#get-a-rule"
+          ],
+          "examples": [
+            {
+              "cmd": "fastly routing-config path rule describe --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --rule-id 9i0j1k2l",
+              "title": "Retrieve a single rule by its identifier"
+            }
+          ]
+        },
+        "list": {
+          "apis": [
+            "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#list-rules"
+          ],
+          "examples": [
+            {
+              "cmd": "fastly routing-config path rule list --routing-config-id 1a2b3c4d --path-id 5e6f7g8h",
+              "title": "List rules within a path"
+            }
+          ]
+        },
+        "update": {
+          "apis": [
+            "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#update-a-rule"
+          ],
+          "examples": [
+            {
+              "cmd": "fastly routing-config path rule update --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --rule-id 9i0j1k2l --file rule.json",
+              "description": "Where rule.json contains `{\"conditions\": [{\"type\": \"header\", \"key\": \"X-Test\", \"operator\": \"equals\", \"value\": \"2\"}]}`. Fields omitted from the JSON (such as \"action\" here) are left unchanged.",
+              "title": "Update a rule's conditions"
+            },
+            {
+              "cmd": "fastly routing-config path rule update --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --rule-id 9i0j1k2l --file rule.json",
+              "description": "Where rule.json contains `{\"conditions\": []}`, to turn the rule into the default (catch-all) rule for its path.",
+              "title": "Turn a rule into the default (catch-all) rule for its path"
+            }
+          ]
+        },
+        "delete": {
+          "apis": [
+            "https://www.fastly.com/documentation/reference/api/domain-management/routing-configs/#delete-a-rule"
+          ],
+          "examples": [
+            {
+              "cmd": "fastly routing-config path rule delete --routing-config-id 1a2b3c4d --path-id 5e6f7g8h --rule-id 9i0j1k2l",
+              "title": "Delete a rule"
+            }
+          ]
+        }
+      }
+    }
+  },
   "secret-store": {
     "create": {
       "apis": [
@@ -3813,6 +4352,101 @@
       "apis": [
         "https://www.fastly.com/documentation/reference/api/tls/subs/#patch-tls-sub"
       ]
+    }
+  },
+  "audit-log": {
+    "event-mapping": {
+      "create": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#create-event-mapping"
+        ]
+      },
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#list-event-mappings"
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#get-event-mapping"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#update-event-mapping"
+        ]
+      },
+      "delete": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#delete-event-mapping"
+        ]
+      },
+      "list-event-types": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#get-event-mapping-event-types"
+        ]
+      },
+      "list-scope-types": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/observability/notifications/event-mappings/#get-event-mapping-scope-types"
+        ]
+      }
+    }
+  },
+  "bot-management": {
+    "workspace": {
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-list-workspaces"
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-get-workspace"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-update-workspace"
+        ]
+      }
+    },
+    "category": {
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-list-categories"
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-get-category",
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-list-category-bots"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-update-category",
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-update-category-bots"
+        ]
+      }
+    },
+    "bot": {
+      "list": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-list-bots",
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-list-category-bots"
+        ]
+      },
+      "describe": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-get-bot"
+        ]
+      },
+      "update": {
+        "apis": [
+          "https://www.fastly.com/documentation/reference/api/bot-management/#bot-management-update-bot"
+        ]
+      }
     }
   }
 }

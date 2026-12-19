@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	root "github.com/fastly/cli/pkg/commands/ip"
 	"github.com/fastly/cli/pkg/mock"
@@ -18,10 +18,10 @@ func TestAllIPs(t *testing.T) {
 			API: &mock.API{
 				AllIPsFn: func(_ context.Context) (v4, v6 fastly.IPAddrs, err error) {
 					return []string{
-							"00.123.45.6/78",
-						}, []string{
-							"0a12:3b45::/67",
-						}, nil
+						"00.123.45.6/78",
+					}, []string{
+						"0a12:3b45::/67",
+					}, nil
 				},
 			},
 			WantOutput: "\nIPv4\n\t00.123.45.6/78\n\nIPv6\n\t0a12:3b45::/67\n",

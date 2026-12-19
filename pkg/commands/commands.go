@@ -6,6 +6,12 @@ import (
 	"github.com/fastly/kingpin"
 
 	"github.com/fastly/cli/pkg/argparser"
+	"github.com/fastly/cli/pkg/commands/airuntimecontrol"
+	arckey "github.com/fastly/cli/pkg/commands/airuntimecontrol/key"
+	arcprovider "github.com/fastly/cli/pkg/commands/airuntimecontrol/provider"
+	arcproviderconnection "github.com/fastly/cli/pkg/commands/airuntimecontrol/providerconnection"
+	arcsession "github.com/fastly/cli/pkg/commands/airuntimecontrol/session"
+	arcusagemetrics "github.com/fastly/cli/pkg/commands/airuntimecontrol/usagemetrics"
 	aliasacl "github.com/fastly/cli/pkg/commands/alias/acl"
 	aliasaclentry "github.com/fastly/cli/pkg/commands/alias/aclentry"
 	aliasalerts "github.com/fastly/cli/pkg/commands/alias/alerts"
@@ -55,8 +61,14 @@ import (
 	"github.com/fastly/cli/pkg/commands/apisecurity/discoveredoperations"
 	"github.com/fastly/cli/pkg/commands/apisecurity/operations"
 	"github.com/fastly/cli/pkg/commands/apisecurity/tags"
+	"github.com/fastly/cli/pkg/commands/auditlog"
+	"github.com/fastly/cli/pkg/commands/auditlog/eventmapping"
 	authcmd "github.com/fastly/cli/pkg/commands/auth"
 	"github.com/fastly/cli/pkg/commands/authtoken"
+	"github.com/fastly/cli/pkg/commands/botmanagement"
+	botmanagementbot "github.com/fastly/cli/pkg/commands/botmanagement/bot"
+	botmanagementcategory "github.com/fastly/cli/pkg/commands/botmanagement/category"
+	botmanagementworkspace "github.com/fastly/cli/pkg/commands/botmanagement/workspace"
 	"github.com/fastly/cli/pkg/commands/compute"
 	"github.com/fastly/cli/pkg/commands/compute/computeacl"
 	"github.com/fastly/cli/pkg/commands/config"
@@ -69,6 +81,18 @@ import (
 	dnszone "github.com/fastly/cli/pkg/commands/dns/zone"
 	"github.com/fastly/cli/pkg/commands/domain"
 	"github.com/fastly/cli/pkg/commands/install"
+	"github.com/fastly/cli/pkg/commands/integration"
+	integrationDatadog "github.com/fastly/cli/pkg/commands/integration/datadog"
+	integrationJiraIssue "github.com/fastly/cli/pkg/commands/integration/jiraissue"
+	integrationJSM "github.com/fastly/cli/pkg/commands/integration/jsm"
+	integrationMail "github.com/fastly/cli/pkg/commands/integration/mail"
+	integrationMSTeams "github.com/fastly/cli/pkg/commands/integration/msteams"
+	integrationNewRelic "github.com/fastly/cli/pkg/commands/integration/newrelic"
+	integrationOpsgenie "github.com/fastly/cli/pkg/commands/integration/opsgenie"
+	integrationPagerDuty "github.com/fastly/cli/pkg/commands/integration/pagerduty"
+	integrationSlack "github.com/fastly/cli/pkg/commands/integration/slack"
+	integrationSplunkOnCall "github.com/fastly/cli/pkg/commands/integration/splunkoncall"
+	integrationWebhook "github.com/fastly/cli/pkg/commands/integration/webhook"
 	"github.com/fastly/cli/pkg/commands/ip"
 	"github.com/fastly/cli/pkg/commands/kvstore"
 	"github.com/fastly/cli/pkg/commands/kvstoreentry"
@@ -108,6 +132,11 @@ import (
 	"github.com/fastly/cli/pkg/commands/pop"
 	"github.com/fastly/cli/pkg/commands/products"
 	"github.com/fastly/cli/pkg/commands/profile"
+	"github.com/fastly/cli/pkg/commands/routingconfig"
+	routingconfigdraft "github.com/fastly/cli/pkg/commands/routingconfig/draft"
+	routingconfigpath "github.com/fastly/cli/pkg/commands/routingconfig/path"
+	routingconfigpathrule "github.com/fastly/cli/pkg/commands/routingconfig/path/rule"
+	routingconfigversion "github.com/fastly/cli/pkg/commands/routingconfig/version"
 	"github.com/fastly/cli/pkg/commands/secretstore"
 	"github.com/fastly/cli/pkg/commands/secretstoreentry"
 	"github.com/fastly/cli/pkg/commands/service"
@@ -129,6 +158,7 @@ import (
 	serviceloggingdebug "github.com/fastly/cli/pkg/commands/service/logging/debug"
 	serviceloggingdigitalocean "github.com/fastly/cli/pkg/commands/service/logging/digitalocean"
 	serviceloggingelasticsearch "github.com/fastly/cli/pkg/commands/service/logging/elasticsearch"
+	serviceloggingfos "github.com/fastly/cli/pkg/commands/service/logging/fos"
 	serviceloggingftp "github.com/fastly/cli/pkg/commands/service/logging/ftp"
 	servicelogginggcs "github.com/fastly/cli/pkg/commands/service/logging/gcs"
 	servicelogginggooglepubsub "github.com/fastly/cli/pkg/commands/service/logging/googlepubsub"
@@ -136,8 +166,10 @@ import (
 	serviceloggingheroku "github.com/fastly/cli/pkg/commands/service/logging/heroku"
 	servicelogginghoneycomb "github.com/fastly/cli/pkg/commands/service/logging/honeycomb"
 	servicelogginghttps "github.com/fastly/cli/pkg/commands/service/logging/https"
+	servicelogginginsights "github.com/fastly/cli/pkg/commands/service/logging/insights"
 	serviceloggingkafka "github.com/fastly/cli/pkg/commands/service/logging/kafka"
 	serviceloggingkinesis "github.com/fastly/cli/pkg/commands/service/logging/kinesis"
+	servicelogginglogexplorer "github.com/fastly/cli/pkg/commands/service/logging/logexplorer"
 	serviceloggingloggly "github.com/fastly/cli/pkg/commands/service/logging/loggly"
 	servicelogginglogshuttle "github.com/fastly/cli/pkg/commands/service/logging/logshuttle"
 	serviceloggingnewrelic "github.com/fastly/cli/pkg/commands/service/logging/newrelic"
@@ -173,6 +205,7 @@ import (
 	domainTools "github.com/fastly/cli/pkg/commands/tools/domain"
 	"github.com/fastly/cli/pkg/commands/update"
 	"github.com/fastly/cli/pkg/commands/user"
+	vcltesting "github.com/fastly/cli/pkg/commands/vcl"
 	"github.com/fastly/cli/pkg/commands/version"
 	"github.com/fastly/cli/pkg/commands/whoami"
 	"github.com/fastly/cli/pkg/env"
@@ -225,6 +258,34 @@ func Define( // nolint:revive // function-length
 		}
 	}
 
+	// AI Runtime Control commands
+	arcRoot := airuntimecontrol.NewRootCommand(app, data)
+	arcKeyRoot := arckey.NewRootCommand(arcRoot.CmdClause, data)
+	arcKeyCreate := arckey.NewCreateCommand(arcKeyRoot.CmdClause, data)
+	arcKeyDelete := arckey.NewDeleteCommand(arcKeyRoot.CmdClause, data)
+	arcKeyGet := arckey.NewGetCommand(arcKeyRoot.CmdClause, data)
+	arcKeyList := arckey.NewListCommand(arcKeyRoot.CmdClause, data)
+	arcKeyRotate := arckey.NewRotateCommand(arcKeyRoot.CmdClause, data)
+	arcKeyUpdate := arckey.NewUpdateCommand(arcKeyRoot.CmdClause, data)
+	arcKeyGetFailoverPolicy := arckey.NewGetFailoverPolicyCommand(arcKeyRoot.CmdClause, data)
+	arcKeyUpdateFailoverPolicy := arckey.NewUpdateFailoverPolicyCommand(arcKeyRoot.CmdClause, data)
+	arcProviderRoot := arcprovider.NewRootCommand(arcRoot.CmdClause, data)
+	arcProviderList := arcprovider.NewListCommand(arcProviderRoot.CmdClause, data)
+	arcProviderListModels := arcprovider.NewListModelsCommand(arcProviderRoot.CmdClause, data)
+	arcProviderGetBedrockSetup := arcprovider.NewGetBedrockSetupCommand(arcProviderRoot.CmdClause, data)
+	arcProviderGetVertexSetup := arcprovider.NewGetVertexSetupCommand(arcProviderRoot.CmdClause, data)
+	arcProviderConnectionRoot := arcproviderconnection.NewRootCommand(arcRoot.CmdClause, data)
+	arcProviderConnectionCreate := arcproviderconnection.NewCreateCommand(arcProviderConnectionRoot.CmdClause, data)
+	arcProviderConnectionDelete := arcproviderconnection.NewDeleteCommand(arcProviderConnectionRoot.CmdClause, data)
+	arcProviderConnectionGet := arcproviderconnection.NewGetCommand(arcProviderConnectionRoot.CmdClause, data)
+	arcProviderConnectionList := arcproviderconnection.NewListCommand(arcProviderConnectionRoot.CmdClause, data)
+	arcProviderConnectionUpdate := arcproviderconnection.NewUpdateCommand(arcProviderConnectionRoot.CmdClause, data)
+	arcSessionRoot := arcsession.NewRootCommand(arcRoot.CmdClause, data)
+	arcSessionList := arcsession.NewListCommand(arcSessionRoot.CmdClause, data)
+	arcUsageMetricsRoot := arcusagemetrics.NewRootCommand(arcRoot.CmdClause, data)
+	arcUsageMetricsExport := arcusagemetrics.NewExportCommand(arcUsageMetricsRoot.CmdClause, data)
+	arcUsageMetricsList := arcusagemetrics.NewListCommand(arcUsageMetricsRoot.CmdClause, data)
+
 	// API Security commands
 	apisecurityRoot := apisecurity.NewRootCommand(app, data)
 	discoveredoperationsRoot := discoveredoperations.NewRootCommand(apisecurityRoot.CmdClause, data)
@@ -243,6 +304,28 @@ func Define( // nolint:revive // function-length
 	tagsGet := tags.NewGetCommand(tagsRoot.CmdClause, data)
 	tagsList := tags.NewListCommand(tagsRoot.CmdClause, data)
 	tagsUpdate := tags.NewUpdateCommand(tagsRoot.CmdClause, data)
+	auditlogRoot := auditlog.NewRootCommand(app, data)
+	auditlogEventMappingRoot := eventmapping.NewRootCommand(auditlogRoot.CmdClause, data)
+	auditlogEventMappingCreate := eventmapping.NewCreateCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingList := eventmapping.NewListCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingDescribe := eventmapping.NewDescribeCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingUpdate := eventmapping.NewUpdateCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingDelete := eventmapping.NewDeleteCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingListEventTypes := eventmapping.NewListEventTypesCommand(auditlogEventMappingRoot.CmdClause, data)
+	auditlogEventMappingListScopeTypes := eventmapping.NewListScopeTypesCommand(auditlogEventMappingRoot.CmdClause, data)
+	botmanagementRoot := botmanagement.NewRootCommand(app, data)
+	botmanagementWorkspaceRoot := botmanagementworkspace.NewRootCommand(botmanagementRoot.CmdClause, data)
+	botmanagementWorkspaceDescribe := botmanagementworkspace.NewDescribeCommand(botmanagementWorkspaceRoot.CmdClause, data)
+	botmanagementWorkspaceList := botmanagementworkspace.NewListCommand(botmanagementWorkspaceRoot.CmdClause, data)
+	botmanagementWorkspaceUpdate := botmanagementworkspace.NewUpdateCommand(botmanagementWorkspaceRoot.CmdClause, data)
+	botmanagementCategoryRoot := botmanagementcategory.NewRootCommand(botmanagementRoot.CmdClause, data)
+	botmanagementCategoryDescribe := botmanagementcategory.NewDescribeCommand(botmanagementCategoryRoot.CmdClause, data)
+	botmanagementCategoryList := botmanagementcategory.NewListCommand(botmanagementCategoryRoot.CmdClause, data)
+	botmanagementCategoryUpdate := botmanagementcategory.NewUpdateCommand(botmanagementCategoryRoot.CmdClause, data)
+	botmanagementBotRoot := botmanagementbot.NewRootCommand(botmanagementRoot.CmdClause, data)
+	botmanagementBotDescribe := botmanagementbot.NewDescribeCommand(botmanagementBotRoot.CmdClause, data)
+	botmanagementBotList := botmanagementbot.NewListCommand(botmanagementBotRoot.CmdClause, data)
+	botmanagementBotUpdate := botmanagementbot.NewUpdateCommand(botmanagementBotRoot.CmdClause, data)
 	computeCmdRoot := compute.NewRootCommand(app, data)
 	computeACLCmdRoot := computeacl.NewRootCommand(computeCmdRoot.CmdClause, data)
 	computeACLCreate := computeacl.NewCreateCommand(computeACLCmdRoot.CmdClause, data)
@@ -308,6 +391,47 @@ func Define( // nolint:revive // function-length
 	domainList := domain.NewListCommand(domainCmdRoot.CmdClause, data)
 	domainUpdate := domain.NewUpdateCommand(domainCmdRoot.CmdClause, data)
 	installRoot := install.NewRootCommand(app, data)
+	integrationRoot := integration.NewRootCommand(app, data)
+	integrationList := integration.NewListCommand(integrationRoot.CmdClause, data)
+	integrationDescribe := integration.NewDescribeCommand(integrationRoot.CmdClause, data)
+	integrationDelete := integration.NewDeleteCommand(integrationRoot.CmdClause, data)
+	integrationListTypes := integration.NewListTypesCommand(integrationRoot.CmdClause, data)
+	integrationDatadogRoot := integrationDatadog.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationDatadogCreate := integrationDatadog.NewCreateCommand(integrationDatadogRoot.CmdClause, data)
+	integrationDatadogUpdate := integrationDatadog.NewUpdateCommand(integrationDatadogRoot.CmdClause, data)
+	integrationJiraIssueRoot := integrationJiraIssue.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationJiraIssueCreate := integrationJiraIssue.NewCreateCommand(integrationJiraIssueRoot.CmdClause, data)
+	integrationJiraIssueUpdate := integrationJiraIssue.NewUpdateCommand(integrationJiraIssueRoot.CmdClause, data)
+	integrationJSMRoot := integrationJSM.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationJSMCreate := integrationJSM.NewCreateCommand(integrationJSMRoot.CmdClause, data)
+	integrationJSMUpdate := integrationJSM.NewUpdateCommand(integrationJSMRoot.CmdClause, data)
+	integrationOpsgenieRoot := integrationOpsgenie.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationOpsgenieCreate := integrationOpsgenie.NewCreateCommand(integrationOpsgenieRoot.CmdClause, data)
+	integrationOpsgenieUpdate := integrationOpsgenie.NewUpdateCommand(integrationOpsgenieRoot.CmdClause, data)
+	integrationSplunkOnCallRoot := integrationSplunkOnCall.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationSplunkOnCallCreate := integrationSplunkOnCall.NewCreateCommand(integrationSplunkOnCallRoot.CmdClause, data)
+	integrationSplunkOnCallUpdate := integrationSplunkOnCall.NewUpdateCommand(integrationSplunkOnCallRoot.CmdClause, data)
+	integrationMailRoot := integrationMail.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationMailCreate := integrationMail.NewCreateCommand(integrationMailRoot.CmdClause, data)
+	integrationMailUpdate := integrationMail.NewUpdateCommand(integrationMailRoot.CmdClause, data)
+	integrationMailConfirm := integrationMail.NewConfirmCommand(integrationMailRoot.CmdClause, data)
+	integrationMSTeamsRoot := integrationMSTeams.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationMSTeamsCreate := integrationMSTeams.NewCreateCommand(integrationMSTeamsRoot.CmdClause, data)
+	integrationMSTeamsUpdate := integrationMSTeams.NewUpdateCommand(integrationMSTeamsRoot.CmdClause, data)
+	integrationNewRelicRoot := integrationNewRelic.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationNewRelicCreate := integrationNewRelic.NewCreateCommand(integrationNewRelicRoot.CmdClause, data)
+	integrationNewRelicUpdate := integrationNewRelic.NewUpdateCommand(integrationNewRelicRoot.CmdClause, data)
+	integrationPagerDutyRoot := integrationPagerDuty.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationPagerDutyCreate := integrationPagerDuty.NewCreateCommand(integrationPagerDutyRoot.CmdClause, data)
+	integrationPagerDutyUpdate := integrationPagerDuty.NewUpdateCommand(integrationPagerDutyRoot.CmdClause, data)
+	integrationSlackRoot := integrationSlack.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationSlackCreate := integrationSlack.NewCreateCommand(integrationSlackRoot.CmdClause, data)
+	integrationSlackUpdate := integrationSlack.NewUpdateCommand(integrationSlackRoot.CmdClause, data)
+	integrationWebhookRoot := integrationWebhook.NewRootCommand(integrationRoot.CmdClause, data)
+	integrationWebhookCreate := integrationWebhook.NewCreateCommand(integrationWebhookRoot.CmdClause, data)
+	integrationWebhookUpdate := integrationWebhook.NewUpdateCommand(integrationWebhookRoot.CmdClause, data)
+	integrationWebhookGetSigningKey := integrationWebhook.NewGetSigningKeyCommand(integrationWebhookRoot.CmdClause, data)
+	integrationWebhookRotateSigningKey := integrationWebhook.NewRotateSigningKeyCommand(integrationWebhookRoot.CmdClause, data)
 	ipCmdRoot := ip.NewRootCommand(app, data)
 	kvstoreCmdRoot := kvstore.NewRootCommand(app, data)
 	kvstoreCreate := kvstore.NewCreateCommand(kvstoreCmdRoot.CmdClause, data)
@@ -504,6 +628,33 @@ func Define( // nolint:revive // function-length
 			profileList, profileSwitch, profileToken, profileUpdate,
 		}
 	}
+	routingConfigCmdRoot := routingconfig.NewRootCommand(app, data)
+	routingConfigCreate := routingconfig.NewCreateCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDescribe := routingconfig.NewDescribeCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigList := routingconfig.NewListCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDelete := routingconfig.NewDeleteCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDeploy := routingconfig.NewDeployCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDeactivate := routingconfig.NewDeactivateCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDraftCmdRoot := routingconfigdraft.NewRootCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigDraftDiff := routingconfigdraft.NewDiffCommand(routingConfigDraftCmdRoot.CmdClause, data)
+	routingConfigDraftUpdate := routingconfigdraft.NewUpdateCommand(routingConfigDraftCmdRoot.CmdClause, data)
+	routingConfigDraftDelete := routingconfigdraft.NewDeleteCommand(routingConfigDraftCmdRoot.CmdClause, data)
+	routingConfigVersionCmdRoot := routingconfigversion.NewRootCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigVersionList := routingconfigversion.NewListCommand(routingConfigVersionCmdRoot.CmdClause, data)
+	routingConfigVersionActivate := routingconfigversion.NewActivateCommand(routingConfigVersionCmdRoot.CmdClause, data)
+	routingConfigVersionDeleteInactive := routingconfigversion.NewDeleteInactiveCommand(routingConfigVersionCmdRoot.CmdClause, data)
+	routingConfigPathCmdRoot := routingconfigpath.NewRootCommand(routingConfigCmdRoot.CmdClause, data)
+	routingConfigPathCreate := routingconfigpath.NewCreateCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathDescribe := routingconfigpath.NewDescribeCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathList := routingconfigpath.NewListCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathUpdate := routingconfigpath.NewUpdateCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathDelete := routingconfigpath.NewDeleteCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathRuleCmdRoot := routingconfigpathrule.NewRootCommand(routingConfigPathCmdRoot.CmdClause, data)
+	routingConfigPathRuleCreate := routingconfigpathrule.NewCreateCommand(routingConfigPathRuleCmdRoot.CmdClause, data)
+	routingConfigPathRuleDescribe := routingconfigpathrule.NewDescribeCommand(routingConfigPathRuleCmdRoot.CmdClause, data)
+	routingConfigPathRuleList := routingconfigpathrule.NewListCommand(routingConfigPathRuleCmdRoot.CmdClause, data)
+	routingConfigPathRuleUpdate := routingconfigpathrule.NewUpdateCommand(routingConfigPathRuleCmdRoot.CmdClause, data)
+	routingConfigPathRuleDelete := routingconfigpathrule.NewDeleteCommand(routingConfigPathRuleCmdRoot.CmdClause, data)
 	secretstoreCmdRoot := secretstore.NewRootCommand(app, data)
 	secretstoreCreate := secretstore.NewCreateCommand(secretstoreCmdRoot.CmdClause, data)
 	secretstoreDescribe := secretstore.NewDescribeCommand(secretstoreCmdRoot.CmdClause, data)
@@ -575,6 +726,8 @@ func Define( // nolint:revive // function-length
 	servicevclSnippetUpdate := servicevclsnippet.NewUpdateCommand(servicevclSnippetCmdRoot.CmdClause, data)
 	serviceloggingCmdRoot := servicelogging.NewRootCommand(serviceCmdRoot.CmdClause, data)
 	serviceloggingDebugCmd := serviceloggingdebug.NewDebugCommand(serviceloggingCmdRoot.CmdClause, data)
+	serviceloggingInsightsCmd := servicelogginginsights.NewInsightsCommand(serviceloggingCmdRoot.CmdClause, data)
+	serviceloggingLogExplorerCmd := servicelogginglogexplorer.NewLogExplorerCommand(serviceloggingCmdRoot.CmdClause, data)
 	serviceloggingAzureblobCmdRoot := serviceloggingazureblob.NewRootCommand(serviceloggingCmdRoot.CmdClause, data)
 	serviceloggingAzureblobCreate := serviceloggingazureblob.NewCreateCommand(serviceloggingAzureblobCmdRoot.CmdClause, data)
 	serviceloggingAzureblobDelete := serviceloggingazureblob.NewDeleteCommand(serviceloggingAzureblobCmdRoot.CmdClause, data)
@@ -707,6 +860,12 @@ func Define( // nolint:revive // function-length
 	serviceloggingS3Describe := serviceloggings3.NewDescribeCommand(serviceloggingS3CmdRoot.CmdClause, data)
 	serviceloggingS3List := serviceloggings3.NewListCommand(serviceloggingS3CmdRoot.CmdClause, data)
 	serviceloggingS3Update := serviceloggings3.NewUpdateCommand(serviceloggingS3CmdRoot.CmdClause, data)
+	serviceloggingFOSCmdRoot := serviceloggingfos.NewRootCommand(serviceloggingCmdRoot.CmdClause, data)
+	serviceloggingFOSCreate := serviceloggingfos.NewCreateCommand(serviceloggingFOSCmdRoot.CmdClause, data)
+	serviceloggingFOSDelete := serviceloggingfos.NewDeleteCommand(serviceloggingFOSCmdRoot.CmdClause, data)
+	serviceloggingFOSDescribe := serviceloggingfos.NewDescribeCommand(serviceloggingFOSCmdRoot.CmdClause, data)
+	serviceloggingFOSList := serviceloggingfos.NewListCommand(serviceloggingFOSCmdRoot.CmdClause, data)
+	serviceloggingFOSUpdate := serviceloggingfos.NewUpdateCommand(serviceloggingFOSCmdRoot.CmdClause, data)
 	serviceloggingScalyrCmdRoot := serviceloggingscalyr.NewRootCommand(serviceloggingCmdRoot.CmdClause, data)
 	serviceloggingScalyrCreate := serviceloggingscalyr.NewCreateCommand(serviceloggingScalyrCmdRoot.CmdClause, data)
 	serviceloggingScalyrDelete := serviceloggingscalyr.NewDeleteCommand(serviceloggingScalyrCmdRoot.CmdClause, data)
@@ -913,21 +1072,24 @@ func Define( // nolint:revive // function-length
 	aliasServiceAuthDescribe := aliasserviceauth.NewDescribeCommand(aliasServiceAuthRoot.CmdClause, data)
 	aliasServiceAuthList := aliasserviceauth.NewListCommand(aliasServiceAuthRoot.CmdClause, data)
 	aliasServiceAuthUpdate := aliasserviceauth.NewUpdateCommand(aliasServiceAuthRoot.CmdClause, data)
-	aliasVclRoot := aliasvcl.NewRootCommand(app, data)
-	aliasVclDescribe := aliasvcl.NewDescribeCommand(aliasVclRoot.CmdClause, data)
-	aliasVclConditionRoot := aliasvclcondition.NewRootCommand(aliasVclRoot.CmdClause, data)
+	vclRoot := vcltesting.NewRootCommand(app, data)
+	vclCheck := vcltesting.NewCheckCommand(vclRoot.CmdClause, data)
+	vclRun := vcltesting.NewRunCommand(vclRoot.CmdClause, data)
+	vclServe := vcltesting.NewServeCommand(vclRoot.CmdClause, data)
+	aliasVclDescribe := aliasvcl.NewDescribeCommand(vclRoot.CmdClause, data)
+	aliasVclConditionRoot := aliasvclcondition.NewRootCommand(vclRoot.CmdClause, data)
 	aliasVclConditionCreate := aliasvclcondition.NewCreateCommand(aliasVclConditionRoot.CmdClause, data)
 	aliasVclConditionDelete := aliasvclcondition.NewDeleteCommand(aliasVclConditionRoot.CmdClause, data)
 	aliasVclConditionDescribe := aliasvclcondition.NewDescribeCommand(aliasVclConditionRoot.CmdClause, data)
 	aliasVclConditionList := aliasvclcondition.NewListCommand(aliasVclConditionRoot.CmdClause, data)
 	aliasVclConditionUpdate := aliasvclcondition.NewUpdateCommand(aliasVclConditionRoot.CmdClause, data)
-	aliasVclCustomRoot := aliasvclcustom.NewRootCommand(aliasVclRoot.CmdClause, data)
+	aliasVclCustomRoot := aliasvclcustom.NewRootCommand(vclRoot.CmdClause, data)
 	aliasVclCustomCreate := aliasvclcustom.NewCreateCommand(aliasVclCustomRoot.CmdClause, data)
 	aliasVclCustomDelete := aliasvclcustom.NewDeleteCommand(aliasVclCustomRoot.CmdClause, data)
 	aliasVclCustomDescribe := aliasvclcustom.NewDescribeCommand(aliasVclCustomRoot.CmdClause, data)
 	aliasVclCustomList := aliasvclcustom.NewListCommand(aliasVclCustomRoot.CmdClause, data)
 	aliasVclCustomUpdate := aliasvclcustom.NewUpdateCommand(aliasVclCustomRoot.CmdClause, data)
-	aliasVclSnippetRoot := aliasvclsnippet.NewRootCommand(aliasVclRoot.CmdClause, data)
+	aliasVclSnippetRoot := aliasvclsnippet.NewRootCommand(vclRoot.CmdClause, data)
 	aliasVclSnippetCreate := aliasvclsnippet.NewCreateCommand(aliasVclSnippetRoot.CmdClause, data)
 	aliasVclSnippetDelete := aliasvclsnippet.NewDeleteCommand(aliasVclSnippetRoot.CmdClause, data)
 	aliasVclSnippetDescribe := aliasvclsnippet.NewDescribeCommand(aliasVclSnippetRoot.CmdClause, data)
@@ -1118,6 +1280,32 @@ func Define( // nolint:revive // function-length
 	cmds = append(cmds, authCommands...)
 	cmds = append(cmds, authtokenCommands...)
 	cmds = append(cmds, []argparser.Command{
+		arcRoot,
+		arcKeyRoot,
+		arcKeyCreate,
+		arcKeyDelete,
+		arcKeyGet,
+		arcKeyList,
+		arcKeyRotate,
+		arcKeyUpdate,
+		arcKeyGetFailoverPolicy,
+		arcKeyUpdateFailoverPolicy,
+		arcProviderRoot,
+		arcProviderList,
+		arcProviderListModels,
+		arcProviderGetBedrockSetup,
+		arcProviderGetVertexSetup,
+		arcProviderConnectionRoot,
+		arcProviderConnectionCreate,
+		arcProviderConnectionDelete,
+		arcProviderConnectionGet,
+		arcProviderConnectionList,
+		arcProviderConnectionUpdate,
+		arcSessionRoot,
+		arcSessionList,
+		arcUsageMetricsRoot,
+		arcUsageMetricsExport,
+		arcUsageMetricsList,
 		apisecurityRoot,
 		discoveredoperationsRoot,
 		discoveredoperationsList,
@@ -1135,6 +1323,28 @@ func Define( // nolint:revive // function-length
 		tagsGet,
 		tagsList,
 		tagsUpdate,
+		auditlogRoot,
+		auditlogEventMappingRoot,
+		auditlogEventMappingCreate,
+		auditlogEventMappingList,
+		auditlogEventMappingDescribe,
+		auditlogEventMappingUpdate,
+		auditlogEventMappingDelete,
+		auditlogEventMappingListEventTypes,
+		auditlogEventMappingListScopeTypes,
+		botmanagementRoot,
+		botmanagementWorkspaceRoot,
+		botmanagementWorkspaceDescribe,
+		botmanagementWorkspaceList,
+		botmanagementWorkspaceUpdate,
+		botmanagementCategoryRoot,
+		botmanagementCategoryDescribe,
+		botmanagementCategoryList,
+		botmanagementCategoryUpdate,
+		botmanagementBotRoot,
+		botmanagementBotDescribe,
+		botmanagementBotList,
+		botmanagementBotUpdate,
 		computeCmdRoot,
 		computeACLCmdRoot,
 		computeACLCreate,
@@ -1200,6 +1410,47 @@ func Define( // nolint:revive // function-length
 		domainList,
 		domainUpdate,
 		installRoot,
+		integrationRoot,
+		integrationList,
+		integrationDescribe,
+		integrationDelete,
+		integrationListTypes,
+		integrationDatadogRoot,
+		integrationDatadogCreate,
+		integrationDatadogUpdate,
+		integrationJiraIssueRoot,
+		integrationJiraIssueCreate,
+		integrationJiraIssueUpdate,
+		integrationJSMRoot,
+		integrationJSMCreate,
+		integrationJSMUpdate,
+		integrationOpsgenieRoot,
+		integrationOpsgenieCreate,
+		integrationOpsgenieUpdate,
+		integrationSplunkOnCallRoot,
+		integrationSplunkOnCallCreate,
+		integrationSplunkOnCallUpdate,
+		integrationMailRoot,
+		integrationMailCreate,
+		integrationMailUpdate,
+		integrationMailConfirm,
+		integrationMSTeamsRoot,
+		integrationMSTeamsCreate,
+		integrationMSTeamsUpdate,
+		integrationNewRelicRoot,
+		integrationNewRelicCreate,
+		integrationNewRelicUpdate,
+		integrationPagerDutyRoot,
+		integrationPagerDutyCreate,
+		integrationPagerDutyUpdate,
+		integrationSlackRoot,
+		integrationSlackCreate,
+		integrationSlackUpdate,
+		integrationWebhookRoot,
+		integrationWebhookCreate,
+		integrationWebhookUpdate,
+		integrationWebhookGetSigningKey,
+		integrationWebhookRotateSigningKey,
 		ipCmdRoot,
 		kvstoreCreate,
 		kvstoreDelete,
@@ -1212,6 +1463,8 @@ func Define( // nolint:revive // function-length
 		kvstoreentryList,
 		logtailCmdRoot,
 		serviceloggingDebugCmd,
+		serviceloggingInsightsCmd,
+		serviceloggingLogExplorerCmd,
 		serviceloggingAzureblobCmdRoot,
 		serviceloggingAzureblobCreate,
 		serviceloggingAzureblobDelete,
@@ -1345,6 +1598,12 @@ func Define( // nolint:revive // function-length
 		serviceloggingS3Describe,
 		serviceloggingS3List,
 		serviceloggingS3Update,
+		serviceloggingFOSCmdRoot,
+		serviceloggingFOSCreate,
+		serviceloggingFOSDelete,
+		serviceloggingFOSDescribe,
+		serviceloggingFOSList,
+		serviceloggingFOSUpdate,
 		serviceloggingScalyrCmdRoot,
 		serviceloggingScalyrCreate,
 		serviceloggingScalyrDelete,
@@ -1545,6 +1804,35 @@ func Define( // nolint:revive // function-length
 		productsCmdRoot,
 	}...)
 	cmds = append(cmds, profileCommands...)
+	cmds = append(cmds, []argparser.Command{
+		routingConfigCmdRoot,
+		routingConfigCreate,
+		routingConfigDescribe,
+		routingConfigList,
+		routingConfigDelete,
+		routingConfigDeploy,
+		routingConfigDeactivate,
+		routingConfigDraftCmdRoot,
+		routingConfigDraftDiff,
+		routingConfigDraftUpdate,
+		routingConfigDraftDelete,
+		routingConfigVersionCmdRoot,
+		routingConfigVersionList,
+		routingConfigVersionActivate,
+		routingConfigVersionDeleteInactive,
+		routingConfigPathCmdRoot,
+		routingConfigPathCreate,
+		routingConfigPathDescribe,
+		routingConfigPathList,
+		routingConfigPathUpdate,
+		routingConfigPathDelete,
+		routingConfigPathRuleCmdRoot,
+		routingConfigPathRuleCreate,
+		routingConfigPathRuleDescribe,
+		routingConfigPathRuleList,
+		routingConfigPathRuleUpdate,
+		routingConfigPathRuleDelete,
+	}...)
 	cmds = append(cmds, []argparser.Command{
 		secretstoreCreate,
 		secretstoreDescribe,
@@ -1779,6 +2067,9 @@ func Define( // nolint:revive // function-length
 		aliasServiceAuthDescribe,
 		aliasServiceAuthList,
 		aliasServiceAuthUpdate,
+		vclCheck,
+		vclRun,
+		vclServe,
 		aliasVclDescribe,
 		aliasVclConditionCreate,
 		aliasVclConditionDelete,

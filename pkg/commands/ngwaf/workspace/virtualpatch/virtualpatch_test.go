@@ -13,7 +13,7 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/ngwaf/workspace/virtualpatch"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/workspaces/virtualpatches"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/workspaces/virtualpatches"
 )
 
 const (
@@ -70,7 +70,7 @@ func TestVirtualPatchRetrieve(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(virtualpatch)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(virtualpatch))),
 					},
 				},
 			},
@@ -84,7 +84,7 @@ func TestVirtualPatchRetrieve(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(virtualpatch)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(virtualpatch))),
 					},
 				},
 			},
@@ -174,7 +174,7 @@ func TestVirtualPatchList(t *testing.T) {
 					},
 				},
 			},
-			WantOutput: fstfmt.EncodeJSON(virtualpatchesObject),
+			WantOutput: fstfmt.EncodeJSON(virtualpatchesObject.Data),
 		},
 	}
 

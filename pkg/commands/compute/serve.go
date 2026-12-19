@@ -63,20 +63,21 @@ type ServeCommand struct {
 	ViceroyVersioner        github.AssetVersioner
 
 	// Serve private fields
-	addr                 string
-	debug                bool
-	enablePushpin        bool
-	pushpinRunnerBinPath string
-	pushpinProxyPort     string
-	pushpinPublishPort   string
-	env                  argparser.OptionalString
-	file                 argparser.OptionalString
-	profileGuest         bool
-	profileGuestDir      argparser.OptionalString
-	projectDir           string
-	skipBuild            bool
-	watch                bool
-	watchDir             argparser.OptionalString
+	addr                        string
+	debug                       bool
+	enablePushpin               bool
+	enableWebsocketsPassthrough argparser.OptionalBool
+	pushpinRunnerBinPath        string
+	pushpinProxyPort            string
+	pushpinPublishPort          string
+	env                         argparser.OptionalString
+	file                        argparser.OptionalString
+	profileGuest                bool
+	profileGuestDir             argparser.OptionalString
+	projectDir                  string
+	skipBuild                   bool
+	watch                       bool
+	watchDir                    argparser.OptionalString
 }
 
 // NewServeCommand returns a usable command registered under the parent.
@@ -102,6 +103,7 @@ func NewServeCommand(parent argparser.Registerer, g *global.Data, build *BuildCo
 	c.CmdClause.Flag("pushpin-path", "The path to a user installed version of the Pushpin runner binary").StringVar(&c.pushpinRunnerBinPath)
 	c.CmdClause.Flag("pushpin-proxy-port", "The port to run the Pushpin runner on. Overrides 'local_server.pushpin.proxy_port' from 'fastly.toml', and if not specified there, defaults to 7677.").StringVar(&c.pushpinProxyPort)
 	c.CmdClause.Flag("pushpin-publish-port", "The port to run the Pushpin publish handler on. Overrides 'local_server.pushpin.publish_port' from 'fastly.toml', and if not specified there, defaults to 5561.").StringVar(&c.pushpinPublishPort)
+	c.CmdClause.Flag("experimental-websockets-passthrough", "Enable WebSocket passthrough support for local testing of WebSockets. Overrides 'local_server.websockets_passthrough.enable' from 'fastly.toml', and if not specified there, defaults to true.").Action(c.enableWebsocketsPassthrough.Set).BoolVar(&c.enableWebsocketsPassthrough.Value)
 	c.CmdClause.Flag("profile-guest", "Profile the Wasm guest under Viceroy (requires Viceroy 0.9.1 or higher). View profiles at https://profiler.firefox.com/.").BoolVar(&c.profileGuest)
 	c.CmdClause.Flag("profile-guest-dir", "The directory where the per-request profiles are saved to. Defaults to guest-profiles.").Action(c.profileGuestDir.Set).StringVar(&c.profileGuestDir.Value)
 	c.CmdClause.Flag("skip-build", "Skip the build step").BoolVar(&c.skipBuild)
@@ -172,8 +174,6 @@ func (c *ServeCommand) Exec(in io.Reader, out io.Writer) (err error) {
 		text.Break(out)
 	}
 
-	c.setBackendsWithDefaultOverrideHostIfMissing(out)
-
 	spinner, err := text.NewSpinner(out)
 	if err != nil {
 		return err
@@ -202,6 +202,12 @@ func (c *ServeCommand) Exec(in io.Reader, out io.Writer) (err error) {
 		}
 	}
 
+	manifestToServe, cleanup, err := c.setBackendsWithDefaultOverrideHostIfMissing(out, manifestPath)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+
 	bin, err := c.GetViceroy(spinner, out, manifestPath)
 	if err != nil {
 		return err
@@ -221,6 +227,19 @@ func (c *ServeCommand) Exec(in io.Reader, out io.Writer) (err error) {
 			return err
 		}
 		defer pushpinCtx.Close()
+	}
+
+	// WebSocket passthrough is enabled unless it's explicitly disabled via the
+	// --experimental-websockets-passthrough flag, or via
+	// `local_server.websockets_passthrough.enable` in fastly.toml. The flag
+	// takes precedence over the manifest.
+	enableWebsocketsPassthrough := true
+	switch {
+	case c.enableWebsocketsPassthrough.WasSet:
+		enableWebsocketsPassthrough = c.enableWebsocketsPassthrough.Value
+	case c.Globals.Manifest.File.LocalServer.WebsocketsPassthrough != nil &&
+		c.Globals.Manifest.File.LocalServer.WebsocketsPassthrough.EnableWebsocketsPassthrough != nil:
+		enableWebsocketsPassthrough = *c.Globals.Manifest.File.LocalServer.WebsocketsPassthrough.EnableWebsocketsPassthrough
 	}
 
 	err = spinner.Start()
@@ -243,21 +262,22 @@ func (c *ServeCommand) Exec(in io.Reader, out io.Writer) (err error) {
 	var restart bool
 	for {
 		err = local(localOpts{
-			addr:             c.addr,
-			bin:              bin,
-			debug:            c.debug,
-			errLog:           c.Globals.ErrLog,
-			extraArgs:        c.ViceroyBinExtraArgs,
-			manifestPath:     manifestPath,
-			out:              out,
-			profileGuest:     c.profileGuest,
-			profileGuestDir:  c.profileGuestDir,
-			pushpinProxyPort: pushpinCtx.proxyPort,
-			restarted:        restart,
-			verbose:          c.Globals.Verbose(),
-			wasmBinPath:      wasmBinaryToRun,
-			watch:            c.watch,
-			watchDir:         c.watchDir,
+			addr:                        c.addr,
+			bin:                         bin,
+			debug:                       c.debug,
+			enableWebsocketsPassthrough: enableWebsocketsPassthrough,
+			errLog:                      c.Globals.ErrLog,
+			extraArgs:                   c.ViceroyBinExtraArgs,
+			manifestPath:                manifestToServe,
+			out:                         out,
+			profileGuest:                c.profileGuest,
+			profileGuestDir:             c.profileGuestDir,
+			pushpinProxyPort:            pushpinCtx.proxyPort,
+			restarted:                   restart,
+			verbose:                     c.Globals.Verbose(),
+			wasmBinPath:                 wasmBinaryToRun,
+			watch:                       c.watch,
+			watchDir:                    c.watchDir,
 		})
 		if err != nil {
 			if err != fsterr.ErrViceroyRestart {
@@ -320,23 +340,51 @@ func (c *ServeCommand) Build(in io.Reader, out io.Writer) error {
 
 // setBackendsWithDefaultOverrideHostIfMissing sets an override_host for any
 // local_server.backends that is missing that property. The value will only be
-// set if the URL defined uses a hostname (e.g. http://127.0.0.1/ won't) so we
-// can set the override_host to match the hostname.
-func (c *ServeCommand) setBackendsWithDefaultOverrideHostIfMissing(out io.Writer) {
+// set if the URL defined uses a hostname (e.g. http://127.0.0.1/ or http://[::1]/ won't)
+// so we can set the override_host to match the hostname.
+//
+// Viceroy reads backend configuration from the manifest file on disk. When any
+// default override_host values are applied, the modified manifest is written
+// to a temporary file passed to Viceroy to avoid mutating the user's project file.
+func (c *ServeCommand) setBackendsWithDefaultOverrideHostIfMissing(out io.Writer, manifestPath string) (string, func(), error) {
+	updated := false
 	for k, backend := range c.Globals.Manifest.File.LocalServer.Backends {
 		if backend.OverrideHost == "" {
 			if u, err := url.Parse(backend.URL); err == nil {
-				segs := strings.Split(u.Host, ":") // avoid parsing IP with port
-				if ip := net.ParseIP(segs[0]); ip == nil {
-					if c.Globals.Verbose() {
-						text.Info(out, "[local_server.backends.%s] (%s) is configured without an `override_host`. We will use %s as a default to help avoid any unexpected errors. See https://www.fastly.com/documentation/reference/compute/fastly-toml#local-server for more details.", k, backend.URL, u.Host)
-					}
+				hostname := u.Hostname()
+				if ip := net.ParseIP(hostname); ip == nil && hostname != "" {
+					text.Info(out, "[local_server.backends.%s] (%s) is configured without an `override_host`. We will use %s as a default to help avoid any unexpected errors. See https://www.fastly.com/documentation/reference/compute/fastly-toml#local-server for more details.", k, backend.URL, u.Host)
 					backend.OverrideHost = u.Host
 					c.Globals.Manifest.File.LocalServer.Backends[k] = backend
+					updated = true
 				}
 			}
 		}
 	}
+	if !updated {
+		return manifestPath, func() {}, nil
+	}
+
+	tmpFile, err := os.CreateTemp("", "fastly-serve-*.toml")
+	if err != nil {
+		return "", nil, fmt.Errorf("failed to create temporary manifest: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmpPath)
+		return "", nil, fmt.Errorf("failed to close temporary manifest: %w", err)
+	}
+
+	if err := c.Globals.Manifest.File.Write(tmpPath); err != nil {
+		_ = os.Remove(tmpPath)
+		return "", nil, fmt.Errorf("failed to write temporary manifest: %w", err)
+	}
+
+	cleanup := func() {
+		_ = os.Remove(tmpPath)
+	}
+
+	return tmpPath, cleanup, nil
 }
 
 // GetViceroy returns the path to the installed binary.
@@ -820,21 +868,22 @@ func (c *ServeCommand) startPushpin(spinner text.Spinner, out io.Writer) (pushpi
 
 // localOpts represents the inputs for `local()`.
 type localOpts struct {
-	addr             string
-	bin              string
-	debug            bool
-	errLog           fsterr.LogInterface
-	extraArgs        string
-	manifestPath     string
-	out              io.Writer
-	profileGuest     bool
-	profileGuestDir  argparser.OptionalString
-	pushpinProxyPort uint16
-	restarted        bool
-	verbose          bool
-	wasmBinPath      string
-	watch            bool
-	watchDir         argparser.OptionalString
+	addr                        string
+	bin                         string
+	debug                       bool
+	enableWebsocketsPassthrough bool
+	errLog                      fsterr.LogInterface
+	extraArgs                   string
+	manifestPath                string
+	out                         io.Writer
+	profileGuest                bool
+	profileGuestDir             argparser.OptionalString
+	pushpinProxyPort            uint16
+	restarted                   bool
+	verbose                     bool
+	wasmBinPath                 string
+	watch                       bool
+	watchDir                    argparser.OptionalString
 }
 
 // local spawns a subprocess that runs the compiled binary.
@@ -861,6 +910,12 @@ func local(opts localOpts) error {
 
 	if opts.pushpinProxyPort != 0 {
 		args = append(args, fmt.Sprintf("--local-pushpin-proxy-port=%d", opts.pushpinProxyPort))
+	}
+
+	// Viceroy enables WebSocket passthrough by default, so we only need to pass
+	// the flag when it has been explicitly disabled in the manifest.
+	if !opts.enableWebsocketsPassthrough {
+		args = append(args, "--enable-local-websocket-passthrough=false")
 	}
 
 	if opts.extraArgs != "" {

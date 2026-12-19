@@ -14,7 +14,7 @@ import (
 	sub "github.com/fastly/cli/pkg/commands/ngwaf/workspace/alert/datadog"
 	fstfmt "github.com/fastly/cli/pkg/fmt"
 	"github.com/fastly/cli/pkg/testutil"
-	"github.com/fastly/go-fastly/v17/fastly/ngwaf/v1/workspaces/alerts/datadog"
+	"github.com/fastly/go-fastly/v19/fastly/ngwaf/v1/workspaces/alerts/datadog"
 )
 
 const (
@@ -64,7 +64,7 @@ func TestDatadogAlertCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusCreated,
 						Status:     http.StatusText(http.StatusCreated),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 					},
 				},
 			},
@@ -78,7 +78,7 @@ func TestDatadogAlertCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusCreated,
 						Status:     http.StatusText(http.StatusCreated),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 					},
 				},
 			},
@@ -92,7 +92,7 @@ func TestDatadogAlertCreate(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusCreated,
 						Status:     http.StatusText(http.StatusCreated),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 					},
 				},
 			},
@@ -241,7 +241,7 @@ func TestDatadogAlertGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 					},
 				},
 			},
@@ -255,7 +255,7 @@ func TestDatadogAlertGet(t *testing.T) {
 					Response: &http.Response{
 						StatusCode: http.StatusOK,
 						Status:     http.StatusText(http.StatusOK),
-						Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+						Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 					},
 				},
 			},
@@ -322,13 +322,13 @@ func TestDatadogAlertUpdate(t *testing.T) {
 						{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+							Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 						},
 						// Second response for PATCH (updating alert)
 						{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(updatedAlert)))),
+							Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(updatedAlert))),
 						},
 					},
 				},
@@ -345,13 +345,13 @@ func TestDatadogAlertUpdate(t *testing.T) {
 						{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(datadogAlert)))),
+							Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(datadogAlert))),
 						},
 						// Second response for PATCH (updating alert)
 						{
 							StatusCode: http.StatusOK,
 							Status:     http.StatusText(http.StatusOK),
-							Body:       io.NopCloser(bytes.NewReader((testutil.GenJSON(updatedAlert)))),
+							Body:       io.NopCloser(bytes.NewReader(testutil.GenJSON(updatedAlert))),
 						},
 					},
 				},

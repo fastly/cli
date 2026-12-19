@@ -7,8 +7,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/fastly/go-fastly/v17/fastly"
-	"github.com/fastly/go-fastly/v17/fastly/domainmanagement/v1/tools/suggest"
+	"github.com/fastly/go-fastly/v19/fastly"
+	"github.com/fastly/go-fastly/v19/fastly/domainmanagement/v1/tools/suggest"
 
 	"github.com/fastly/cli/pkg/argparser"
 	fsterr "github.com/fastly/cli/pkg/errors"
@@ -61,19 +61,19 @@ func (g *GetDomainSuggestionsCommand) Exec(_ io.Reader, out io.Writer) error {
 	}
 
 	if g.defaults.WasSet {
-		input.Defaults = fastly.ToPointer(g.defaults.Value)
+		input.Defaults = new(g.defaults.Value)
 	}
 
 	if g.keywords.WasSet {
-		input.Keywords = fastly.ToPointer(g.keywords.Value)
+		input.Keywords = new(g.keywords.Value)
 	}
 
 	if g.location.WasSet {
-		input.Location = fastly.ToPointer(g.location.Value)
+		input.Location = new(g.location.Value)
 	}
 
 	if g.vendor.WasSet {
-		input.Vendor = fastly.ToPointer(g.vendor.Value)
+		input.Vendor = new(g.vendor.Value)
 	}
 
 	fc, ok := g.Globals.APIClient.(*fastly.Client)

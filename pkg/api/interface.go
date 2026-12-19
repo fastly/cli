@@ -5,7 +5,7 @@ import (
 	"crypto/ed25519"
 	"net/http"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 )
 
 // HTTPClient models a concrete http.Client. It's a consumer contract for some
@@ -94,6 +94,12 @@ type Interface interface {
 	GetS3(context.Context, *fastly.GetS3Input) (*fastly.S3, error)
 	UpdateS3(context.Context, *fastly.UpdateS3Input) (*fastly.S3, error)
 	DeleteS3(context.Context, *fastly.DeleteS3Input) error
+
+	CreateFOS(context.Context, *fastly.CreateFOSInput) (*fastly.FOS, error)
+	ListFOSes(context.Context, *fastly.ListFOSesInput) ([]*fastly.FOS, error)
+	GetFOS(context.Context, *fastly.GetFOSInput) (*fastly.FOS, error)
+	UpdateFOS(context.Context, *fastly.UpdateFOSInput) (*fastly.FOS, error)
+	DeleteFOS(context.Context, *fastly.DeleteFOSInput) error
 
 	CreateKinesis(context.Context, *fastly.CreateKinesisInput) (*fastly.Kinesis, error)
 	ListKinesis(context.Context, *fastly.ListKinesisInput) ([]*fastly.Kinesis, error)
@@ -251,6 +257,8 @@ type Interface interface {
 
 	CreateManagedLogging(context.Context, *fastly.CreateManagedLoggingInput) (*fastly.ManagedLogging, error)
 	GetLoggingEndpointErrors(context.Context, *fastly.LoggingEndpointErrorsInput) (*fastly.LoggingEndpointErrorsResponse, error)
+	GetLogRecords(context.Context, *fastly.GetLogRecordsInput) (*fastly.LogRecordsResponse, error)
+	GetLogInsights(context.Context, *fastly.GetLogInsightsInput) (*fastly.LogInsightsResponse, error)
 
 	GetGeneratedVCL(context.Context, *fastly.GetGeneratedVCLInput) (*fastly.VCL, error)
 
@@ -356,6 +364,16 @@ type Interface interface {
 	CreateServiceAuthorization(context.Context, *fastly.CreateServiceAuthorizationInput) (*fastly.ServiceAuthorization, error)
 	UpdateServiceAuthorization(context.Context, *fastly.UpdateServiceAuthorizationInput) (*fastly.ServiceAuthorization, error)
 	DeleteServiceAuthorization(context.Context, *fastly.DeleteServiceAuthorizationInput) error
+
+	SearchIntegrations(context.Context, *fastly.SearchIntegrationsInput) (*fastly.SearchIntegrationsResponse, error)
+	CreateIntegration(context.Context, *fastly.CreateIntegrationInput) (*fastly.CreateIntegrationResponse, error)
+	GetIntegration(context.Context, *fastly.GetIntegrationInput) (*fastly.Integration, error)
+	UpdateIntegration(context.Context, *fastly.UpdateIntegrationInput) error
+	DeleteIntegration(context.Context, *fastly.DeleteIntegrationInput) error
+	GetIntegrationTypes(context.Context) (*[]fastly.IntegrationType, error)
+	GetWebhookSigningKey(context.Context, *fastly.GetWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error)
+	RotateWebhookSigningKey(context.Context, *fastly.RotateWebhookSigningKeyInput) (*fastly.WebhookSigningKeyResponse, error)
+	CreateMailinglistConfirmation(context.Context, *fastly.CreateMailinglistConfirmationInput) error
 
 	CreateConfigStore(context.Context, *fastly.CreateConfigStoreInput) (*fastly.ConfigStore, error)
 	DeleteConfigStore(context.Context, *fastly.DeleteConfigStoreInput) error

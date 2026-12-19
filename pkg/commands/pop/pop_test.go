@@ -6,7 +6,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/fastly/go-fastly/v17/fastly"
+	"github.com/fastly/go-fastly/v19/fastly"
 
 	"github.com/fastly/cli/pkg/app"
 	"github.com/fastly/cli/pkg/global"
@@ -21,15 +21,15 @@ func TestAllDatacenters(t *testing.T) {
 		AllDatacentersFn: func(_ context.Context) ([]fastly.Datacenter, error) {
 			return []fastly.Datacenter{
 				{
-					Name:   fastly.ToPointer("Foobar"),
-					Code:   fastly.ToPointer("FBR"),
-					Group:  fastly.ToPointer("Bar"),
-					Shield: fastly.ToPointer("Baz"),
+					Name:   new("Foobar"),
+					Code:   new("FBR"),
+					Group:  new("Bar"),
+					Shield: new("Baz"),
 					Coordinates: &fastly.Coordinates{
-						Latitude:  fastly.ToPointer(float64(1)),
-						Longitude: fastly.ToPointer(float64(2)),
-						X:         fastly.ToPointer(float64(3)),
-						Y:         fastly.ToPointer(float64(4)),
+						Latitude:  new(float64(1)),
+						Longitude: new(float64(2)),
+						X:         new(float64(3)),
+						Y:         new(float64(4)),
 					},
 				},
 			}, nil

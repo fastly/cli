@@ -1,4 +1,4 @@
-package vcl
+package rule
 
 import (
 	"io"
@@ -15,13 +15,13 @@ type RootCommand struct {
 }
 
 // CommandName is the string to be used to invoke this command.
-const CommandName = "vcl"
+const CommandName = "rule"
 
 // NewRootCommand returns a new command registered in the parent.
 func NewRootCommand(parent argparser.Registerer, g *global.Data) *RootCommand {
 	var c RootCommand
 	c.Globals = g
-	c.CmdClause = parent.Command(CommandName, "Manipulate Fastly service version VCL").Hidden()
+	c.CmdClause = parent.Command(CommandName, "Manipulate rules within a path of a Fastly routing config")
 	return &c
 }
 
