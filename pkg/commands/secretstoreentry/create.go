@@ -195,7 +195,7 @@ func (c *CreateCommand) Exec(in io.Reader, out io.Writer) error {
 		if !c.recreate && !c.recreateAllow && isDuplicateNameError(err) {
 			return fsterr.RemediationError{
 				Inner:       fmt.Errorf("a secret named '%s' already exists in Secret Store '%s'", c.Input.Name, c.Input.StoreID),
-				Remediation: "To replace it, run the command again with --recreate (or --recreate-allow to create the secret if it doesn't exist, or replace it if it does).",
+				Remediation: "To replace it, run the command again with --recreate. Use --recreate-allow to create the secret or replace it if it already exists.",
 			}
 		}
 		return err
@@ -214,14 +214,16 @@ func (c *CreateCommand) Exec(in io.Reader, out io.Writer) error {
 }
 
 // isDuplicateNameError reports whether err is the API's 400 response for a
-// secret name that already exists in the store ("duplicate: name").
+// secret name that already exists in the store. It matches the exact
+// "duplicate: name" detail so that other duplicate errors, such as
+// "duplicate: client_key", are returned unchanged.
 func isDuplicateNameError(err error) bool {
 	var httpErr *fastly.HTTPError
 	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusBadRequest {
 		return false
 	}
 	for _, e := range httpErr.Errors {
-		if e != nil && strings.Contains(e.Detail, "duplicate") {
+		if e != nil && strings.Contains(e.Detail, "duplicate: name") {
 			return true
 		}
 	}

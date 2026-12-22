@@ -77,6 +77,8 @@ func TestCreateSecretCommand(t *testing.T) {
 		wantAPIInvoked bool
 		wantError      string
 		wantOutput     string
+		// wantRemediation lists strings the error's remediation must contain.
+		wantRemediation []string
 	}{
 		{
 			args:      "create --name test",
@@ -117,8 +119,26 @@ func TestCreateSecretCommand(t *testing.T) {
 					}
 				},
 			},
+			wantAPIInvoked:  true,
+			wantError:       fmt.Sprintf("a secret named '%s' already exists in Secret Store '%s'", secretName, storeID),
+			wantRemediation: []string{"--recreate.", "--recreate-allow"},
+		},
+		// Other duplicate errors are returned unchanged.
+		{
+			args:  fmt.Sprintf("create --store-id %s --name %s --stdin", storeID, secretName),
+			stdin: secretValue,
+			api: mock.API{
+				CreateClientKeyFn: mockCreateClientKey,
+				GetSigningKeyFn:   mockGetSigningKey,
+				CreateSecretFn: func(_ context.Context, _ *fastly.CreateSecretInput) (*fastly.Secret, error) {
+					return nil, &fastly.HTTPError{
+						StatusCode: http.StatusBadRequest,
+						Errors:     []*fastly.ErrorObject{{Title: "Bad Request", Detail: "duplicate: client_key"}},
+					}
+				},
+			},
 			wantAPIInvoked: true,
-			wantError:      fmt.Sprintf("a secret named '%s' already exists in Secret Store '%s'", secretName, storeID),
+			wantError:      "duplicate: client_key",
 		},
 		// Other 400 errors are returned unchanged.
 		{
@@ -292,6 +312,9 @@ func TestCreateSecretCommand(t *testing.T) {
 			err := app.Run(args, nil)
 
 			testutil.AssertErrorContains(t, err, testcase.wantError)
+			for _, want := range testcase.wantRemediation {
+				testutil.AssertRemediationErrorContains(t, err, want)
+			}
 			testutil.AssertString(t, testcase.wantOutput, stdout.String())
 			if apiInvoked != testcase.wantAPIInvoked {
 				t.Fatalf("API CreateSecret invoked = %v, want %v", apiInvoked, testcase.wantAPIInvoked)
