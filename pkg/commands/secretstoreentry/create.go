@@ -5,10 +5,12 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/fastly/go-fastly/v19/fastly"
 
@@ -53,7 +55,7 @@ func NewCreateCommand(parent argparser.Registerer, g *global.Data) *CreateComman
 		},
 	}
 
-	c.CmdClause = parent.Command("create", "Create a new secret within specified store")
+	c.CmdClause = parent.Command("create", "Create (or replace) a secret within specified store")
 
 	// Required.
 	c.RegisterFlag(secretNameFlag(&c.Input.Name))           // --name
@@ -190,6 +192,12 @@ func (c *CreateCommand) Exec(in io.Reader, out io.Writer) error {
 	o, err := c.Globals.APIClient.CreateSecret(context.TODO(), &c.Input)
 	if err != nil {
 		c.Globals.ErrLog.Add(err)
+		if !c.recreate && !c.recreateAllow && isDuplicateNameError(err) {
+			return fsterr.RemediationError{
+				Inner:       fmt.Errorf("a secret named '%s' already exists in Secret Store '%s'", c.Input.Name, c.Input.StoreID),
+				Remediation: "To replace it, run the command again with --recreate (or --recreate-allow to create the secret if it doesn't exist, or replace it if it does).",
+			}
+		}
 		return err
 	}
 
@@ -203,4 +211,19 @@ func (c *CreateCommand) Exec(in io.Reader, out io.Writer) error {
 	}
 	text.Success(out, "%s secret '%s' in Secret Store '%s' (digest: %s)", action, o.Name, c.Input.StoreID, hex.EncodeToString(o.Digest))
 	return nil
+}
+
+// isDuplicateNameError reports whether err is the API's 400 response for a
+// secret name that already exists in the store ("duplicate: name").
+func isDuplicateNameError(err error) bool {
+	var httpErr *fastly.HTTPError
+	if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusBadRequest {
+		return false
+	}
+	for _, e := range httpErr.Errors {
+		if e != nil && strings.Contains(e.Detail, "duplicate") {
+			return true
+		}
+	}
+	return false
 }

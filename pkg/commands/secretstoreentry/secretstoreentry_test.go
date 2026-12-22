@@ -103,6 +103,40 @@ func TestCreateSecretCommand(t *testing.T) {
 			args:      fmt.Sprintf("create --store-id %s --name %s --stdin --recreate --recreate-allow", storeID, secretName),
 			wantError: "invalid flag combination, --recreate and --recreate-allow",
 		},
+		// Duplicate name: suggest --recreate.
+		{
+			args:  fmt.Sprintf("create --store-id %s --name %s --stdin", storeID, secretName),
+			stdin: secretValue,
+			api: mock.API{
+				CreateClientKeyFn: mockCreateClientKey,
+				GetSigningKeyFn:   mockGetSigningKey,
+				CreateSecretFn: func(_ context.Context, _ *fastly.CreateSecretInput) (*fastly.Secret, error) {
+					return nil, &fastly.HTTPError{
+						StatusCode: http.StatusBadRequest,
+						Errors:     []*fastly.ErrorObject{{Title: "Bad Request", Detail: "duplicate: name"}},
+					}
+				},
+			},
+			wantAPIInvoked: true,
+			wantError:      fmt.Sprintf("a secret named '%s' already exists in Secret Store '%s'", secretName, storeID),
+		},
+		// Other 400 errors are returned unchanged.
+		{
+			args:  fmt.Sprintf("create --store-id %s --name %s --stdin", storeID, secretName),
+			stdin: secretValue,
+			api: mock.API{
+				CreateClientKeyFn: mockCreateClientKey,
+				GetSigningKeyFn:   mockGetSigningKey,
+				CreateSecretFn: func(_ context.Context, _ *fastly.CreateSecretInput) (*fastly.Secret, error) {
+					return nil, &fastly.HTTPError{
+						StatusCode: http.StatusBadRequest,
+						Errors:     []*fastly.ErrorObject{{Title: "Bad Request", Detail: "invalid: name"}},
+					}
+				},
+			},
+			wantAPIInvoked: true,
+			wantError:      "invalid: name",
+		},
 		// Read from STDIN.
 		{
 			args:  fmt.Sprintf("create --store-id %s --name %s --stdin", storeID, secretName),

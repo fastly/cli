@@ -8,6 +8,8 @@
 
 ### Enhancements:
 
+- feat(secretstoreentry): suggest `--recreate` when `create` fails because a secret with that name already exists, and describe `create` as "Create (or replace)" ([#1507](https://github.com/fastly/cli/issues/1507))
+
 ### Dependencies:
 - build(deps): `golang.org/x/term` from 0.48.0 to 0.49.0 ([#2013](https://github.com/fastly/cli/pull/2013))
 - build(deps): `golang.org/x/crypto` from 0.59.0 to 0.61.0 ([#2013](https://github.com/fastly/cli/pull/2013))
