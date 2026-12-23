@@ -18,6 +18,13 @@
 - build(deps): `github.com/mattn/go-runewidth` from 0.0.31 to 0.0.32 ([#2013](https://github.com/fastly/cli/pull/2013))
 - build(deps): `golang.org/x/net` from 0.63.0 to 0.64.0 ([#2013](https://github.com/fastly/cli/pull/2013))
 - build(deps): `golang.org/x/text` from 0.44.0 to 0.45.0 ([#2013](https://github.com/fastly/cli/pull/2013))
+- build(deps): `golang.org/x/crypto` from 0.61.0 to 0.62.0 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/minio/minlz` from 1.3.2 to 1.3.3 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/zeebo/xxh3` from 1.1.1-0.20261202184556-c6fdb4dbc380 to 1.2.1 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/klauspost/compress` from 1.20.5 to 1.21.0 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/klauspost/pgzip` from 1.3.0 to 1.3.1 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.32 to 0.0.33 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `golang.org/x/net` from 0.64.0 to 0.65.0 ([#2019](https://github.com/fastly/cli/pull/2019))
 
 ## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)
 
