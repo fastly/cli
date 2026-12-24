@@ -24,7 +24,7 @@ type ListCreateInput struct {
 
 func ListCreate(argsInput ListCreateInput) (*lists.List, error) {
 	input := lists.CreateInput{
-		Entries: new(strings.Split(argparser.Content(argsInput.Entries), ",")),
+		Entries: new(splitEntries(argsInput.Entries)),
 		Name:    &argsInput.Name,
 		Type:    &argsInput.Type,
 	}
@@ -159,7 +159,7 @@ func ListUpdate(argsInput ListUpdateInput) (*lists.List, error) {
 		input.Description = &argsInput.Description.Value
 	}
 	if argsInput.Entries.WasSet {
-		input.Entries = new(strings.Split(argparser.Content(argsInput.Entries.Value), ","))
+		input.Entries = new(splitEntries(argsInput.Entries.Value))
 	}
 	inputWorkspaceID := ""
 	if argsInput.CommandScope == scope.ScopeTypeWorkspace {
@@ -175,6 +175,13 @@ func ListUpdate(argsInput ListUpdateInput) (*lists.List, error) {
 	}
 
 	return lists.Update(context.TODO(), argsInput.FC, &input)
+}
+
+// splitEntries splits the comma separated value of the --entries flag, which may
+// also be a path to a file, without keeping a file's final newline as part of the
+// last entry.
+func splitEntries(value string) []string {
+	return strings.Split(strings.TrimRight(argparser.Content(value), "\r\n"), ",")
 }
 
 func generateScope(inputScope scope.Type, workspaceID string) (*scope.Scope, error) {

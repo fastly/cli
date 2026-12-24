@@ -5,6 +5,7 @@
 ### Breaking:
 
 ### Bug Fixes:
+- fix(ngwaf): don't send a file's final newline as part of the last entry when `--entries` is a path to a file
 
 ### Enhancements:
 
