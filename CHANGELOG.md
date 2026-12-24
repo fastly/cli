@@ -5,7 +5,7 @@
 ### Breaking:
 
 ### Bug Fixes:
-- fix(ngwaf): don't send a file's final newline as part of the last entry when `--entries` is a path to a file
+- fix(ngwaf): don't send a file's final newline as part of the last entry when `--entries` is a path to a file ([#2023](https://github.com/fastly/cli/pull/2023))
 
 ### Enhancements:
 
