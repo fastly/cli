@@ -401,6 +401,10 @@ func TestParseEnvFile(t *testing.T) {
 			content:  "A=1\nB=x=y=z\n",
 			wantVars: []string{"A=1", "B=x=y=z"},
 		},
+		"blank lines and comments are skipped": {
+			content:  "# a comment\nA=1\n\n   \n  # indented comment\n#C=3\nB=a # not a comment\n\n",
+			wantVars: []string{"A=1", "B=a # not a comment"},
+		},
 		"invalid line without equals": {
 			content: "BADLINE\n",
 			wantErr: true,

@@ -5,6 +5,7 @@
 ### Breaking:
 
 ### Bug Fixes:
+- fix(manifest): skip blank lines and `#` comments in `[scripts] env_file` instead of failing with `invalid KEY=VALUE format`
 
 ### Enhancements:
 
