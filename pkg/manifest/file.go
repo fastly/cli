@@ -275,6 +275,10 @@ func (f *File) ParseEnvFile() error {
 	defer r.Close()
 	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
 		parts := strings.SplitN(scanner.Text(), "=", 2)
 		if len(parts) != 2 {
 			return fmt.Errorf("failed to scan env_file '%s': invalid KEY=VALUE format: %#v", path, parts)
