@@ -6,6 +6,8 @@
 
 ### Bug Fixes:
 
+- fix(app): display global flags after command-specific sections in help output. ([#1865](https://github.com/fastly/cli/pull/1865))
+
 ### Enhancements:
 
 ### Dependencies:
