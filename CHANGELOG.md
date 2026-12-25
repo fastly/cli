@@ -5,6 +5,7 @@
 ### Breaking:
 
 ### Bug Fixes:
+- fix(kv-store-entry): close files uploaded with `create --dir` and rewind them before the retry ([#1942](https://github.com/fastly/cli/issues/1942))
 
 ### Enhancements:
 
