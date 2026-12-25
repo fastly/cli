@@ -290,6 +290,7 @@ func (c *CreateCommand) ProcessDir(in io.Reader, out io.Writer) error {
 				mu.Unlock()
 				return
 			}
+			defer f.Close()
 
 			lr, err := fastly.FileLengthReader(f)
 			if err != nil {
@@ -317,9 +318,13 @@ func (c *CreateCommand) ProcessDir(in io.Reader, out io.Writer) error {
 				// NOTE: you can't type assert the error as it's not exported.
 				// https://github.com/golang/go/issues/54173
 				if strings.Contains(err.Error(), "net/http: cannot rewind body after connection loss") {
-					err = insertKey(opts)
-					if err == nil {
-						return
+					// The failed attempt has already read from the file, so
+					// rewind it to send the full content again.
+					if _, seekErr := f.Seek(0, io.SeekStart); seekErr == nil {
+						err = insertKey(opts)
+						if err == nil {
+							return
+						}
 					}
 				}
 				mu.Lock()

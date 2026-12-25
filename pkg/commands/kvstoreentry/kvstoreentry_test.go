@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/fastly/go-fastly/v19/fastly"
@@ -619,4 +621,81 @@ func (m *mockKVStoresEntriesPaginator) Keys() []string {
 
 func (m *mockKVStoresEntriesPaginator) Err() error {
 	return m.err
+}
+
+// TestCreateCommand_DirClosesFiles verifies that each file uploaded via --dir
+// is closed once its upload has finished.
+// Scenario: upload testdata/example with the mock API capturing the request body.
+// Expected: after the command returns, reading the captured body fails with
+// os.ErrClosed rather than succeeding or returning EOF.
+func TestCreateCommand_DirClosesFiles(t *testing.T) {
+	var (
+		mu     sync.Mutex
+		bodies []io.Reader
+	)
+	scenarios := []testutil.CLIScenario{
+		{
+			Args:  "--store-id store-id-123 --dir " + filepath.Join("testdata", "example"),
+			Stdin: []string{"y"},
+			API: &mock.API{
+				InsertKVStoreKeyFn: func(_ context.Context, i *fastly.InsertKVStoreKeyInput) error {
+					mu.Lock()
+					defer mu.Unlock()
+					bodies = append(bodies, i.Body)
+					return nil
+				},
+			},
+			WantOutput: "SUCCESS: Inserted 1 keys into KV Store",
+		},
+	}
+	testutil.RunCLIScenarios(t, []string{root.CommandName, "create"}, scenarios)
+
+	if len(bodies) != 1 {
+		t.Fatalf("expected 1 upload, got %d", len(bodies))
+	}
+	_, err := bodies[0].Read(make([]byte, 1))
+	if !errors.Is(err, os.ErrClosed) {
+		t.Errorf("expected uploaded file to be closed (os.ErrClosed), got %v", err)
+	}
+}
+
+// TestCreateCommand_DirRetryRewindsFile verifies that the single retry after a
+// "cannot rewind body after connection loss" error re-sends the whole file.
+// Scenario: the first InsertKVStoreKey call consumes the body and fails with
+// that error; the second call reads the body again.
+// Expected: the second call sees the full file content.
+func TestCreateCommand_DirRetryRewindsFile(t *testing.T) {
+	var (
+		calls   int
+		retried string
+	)
+	scenarios := []testutil.CLIScenario{
+		{
+			Args:  "--store-id store-id-123 --dir " + filepath.Join("testdata", "example"),
+			Stdin: []string{"y"},
+			API: &mock.API{
+				InsertKVStoreKeyFn: func(_ context.Context, i *fastly.InsertKVStoreKeyInput) error {
+					calls++
+					b, err := io.ReadAll(i.Body)
+					if err != nil {
+						return err
+					}
+					if calls == 1 {
+						return errors.New("net/http: cannot rewind body after connection loss")
+					}
+					retried = string(b)
+					return nil
+				},
+			},
+			WantOutput: "SUCCESS: Inserted 1 keys into KV Store",
+		},
+	}
+	testutil.RunCLIScenarios(t, []string{root.CommandName, "create"}, scenarios)
+
+	if calls != 2 {
+		t.Fatalf("expected 2 calls, got %d", calls)
+	}
+	if retried != "FOO\n" {
+		t.Errorf("expected retry to send %q, got %q", "FOO\n", retried)
+	}
 }
