@@ -467,7 +467,16 @@ func (m *CargoManifest) Read(path string) error {
 	if err != nil {
 		return err
 	}
-	return toml.Unmarshal(data, m)
+	tree, err := toml.LoadBytes(data)
+	if err != nil {
+		return err
+	}
+	// Cargo resolves inherited versions. We only need the member's name
+	// for --bin, so leave its local version empty when it is inherited.
+	if tree.Get("package.version.workspace") == true {
+		tree.Set("package.version", "")
+	}
+	return tree.Unmarshal(m)
 }
 
 // CargoWorkspace models the [workspace] config inside Cargo.toml.
