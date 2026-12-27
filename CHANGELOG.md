@@ -5,6 +5,7 @@
 ### Breaking:
 
 ### Bug Fixes:
+- fix(compute): accept Rust packages that inherit their version from the Cargo workspace ([#1177](https://github.com/fastly/cli/issues/1177))
 
 ### Enhancements:
 
