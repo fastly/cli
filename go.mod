@@ -72,9 +72,9 @@ require (
 	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/klauspost/pgzip v1.3.1 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
-	github.com/mattn/go-runewidth v0.0.33 // indirect
+	github.com/mattn/go-runewidth v0.0.34 // indirect
 	github.com/peterhellberg/link v1.3.0 // indirect
-	github.com/pierrec/lz4/v4 v4.1.35 // indirect
+	github.com/pierrec/lz4/v4 v4.2.0 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
