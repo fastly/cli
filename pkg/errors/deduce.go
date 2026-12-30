@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/fastly/go-fastly/v19/fastly"
+
+	"github.com/fastly/cli/pkg/autoclonectx"
 )
 
 // httpStatusError is satisfied by any error that carries an HTTP status code.
@@ -31,37 +33,49 @@ func Deduce(err error) RemediationError {
 
 	var httpError *fastly.HTTPError
 	if errors.As(err, &httpError) {
-		remediation := BugRemediation
+		remediation := withAutoCloneRemediation(BugRemediation)
 		switch httpError.StatusCode {
 		case http.StatusUnauthorized:
-			remediation = AuthRemediation()
+			remediation = withAutoCloneRemediation(AuthRemediation())
 		case http.StatusForbidden:
-			remediation = ForbiddenRemediation()
+			remediation = withAutoCloneRemediation(ForbiddenRemediation())
 		}
 		return RemediationError{Inner: SimplifyFastlyError(*httpError), Remediation: remediation}
 	}
 
 	var statusErr httpStatusError
 	if errors.As(err, &statusErr) {
-		remediation := BugRemediation
+		remediation := withAutoCloneRemediation(BugRemediation)
 		switch statusErr.HTTPStatusCode() {
 		case http.StatusUnauthorized:
-			remediation = AuthRemediation()
+			remediation = withAutoCloneRemediation(AuthRemediation())
 		case http.StatusForbidden:
-			remediation = ForbiddenRemediation()
+			remediation = withAutoCloneRemediation(ForbiddenRemediation())
 		}
 		return RemediationError{Inner: err, Remediation: remediation}
 	}
 
 	if errors.Is(err, os.ErrNotExist) {
-		return RemediationError{Inner: err, Remediation: HostRemediation}
+		return RemediationError{Inner: err, Remediation: withAutoCloneRemediation(HostRemediation)}
 	}
 
 	if t, ok := err.(interface{ Temporary() bool }); ok && t.Temporary() {
-		return RemediationError{Inner: err, Remediation: NetworkRemediation}
+		return RemediationError{Inner: err, Remediation: withAutoCloneRemediation(NetworkRemediation)}
 	}
 
-	return RemediationError{Inner: err, Remediation: BugRemediation}
+	return RemediationError{Inner: err, Remediation: withAutoCloneRemediation(BugRemediation)}
+}
+
+func withAutoCloneRemediation(base string) string {
+	draft, ok := autoclonectx.Get()
+	if !ok {
+		return base
+	}
+	extra := AutoCloneFailureRemediation(draft.SourceVersion, draft.DraftVersion)
+	if base == "" || base == BugRemediation {
+		return extra
+	}
+	return base + "\n\n" + extra
 }
 
 // SimplifyFastlyError reduces the potentially complex and multi-line Error

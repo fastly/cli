@@ -6,6 +6,8 @@
 
 ### Bug Fixes:
 
+- fix(argparser): announce --autoclone draft versions and explain failures after partial autoclone ([#1252](https://github.com/fastly/cli/issues/1252))
+
 ### Enhancements:
 
 ### Dependencies:

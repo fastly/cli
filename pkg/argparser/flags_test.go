@@ -251,7 +251,7 @@ func TestOptionalAutoCloneParse(t *testing.T) {
 				}
 			}
 
-			verboseMode := true
+			verboseMode := c.expectEditable
 			v, err := acv.Parse(c.version, "123", verboseMode, buf, mock.API{
 				CloneVersionFn: cloneVersionResult(fastly.ToValue(c.version.Number) + 1),
 			})

@@ -21,6 +21,7 @@ import (
 	"github.com/fastly/kingpin"
 
 	"github.com/fastly/cli/pkg/api"
+	"github.com/fastly/cli/pkg/autoclonectx"
 	"github.com/fastly/cli/pkg/argparser"
 	"github.com/fastly/cli/pkg/auth"
 	"github.com/fastly/cli/pkg/commands"
@@ -194,6 +195,8 @@ var Init = func(args []string, stdin io.Reader) (*global.Data, error) {
 // io.Writer. All error-related information should be encoded into an error type
 // and returned to the caller. This includes usage text.
 func Exec(data *global.Data) error {
+	autoclonectx.Reset()
+
 	app := configureKingpin(data)
 	cmds := commands.Define(app, data)
 	command, commandName, err := processCommandInput(data, app, cmds)
