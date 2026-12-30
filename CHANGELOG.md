@@ -25,6 +25,8 @@
 - build(deps): `github.com/klauspost/pgzip` from 1.3.0 to 1.3.1 ([#2019](https://github.com/fastly/cli/pull/2019))
 - build(deps): `github.com/mattn/go-runewidth` from 0.0.32 to 0.0.33 ([#2019](https://github.com/fastly/cli/pull/2019))
 - build(deps): `golang.org/x/net` from 0.64.0 to 0.65.0 ([#2019](https://github.com/fastly/cli/pull/2019))
+- build(deps): `github.com/mattn/go-runewidth` from 0.0.33 to 0.0.34 ([#2028](https://github.com/fastly/cli/pull/2028))
+- build(deps): `github.com/pierrec/lz4/v4` from 4.1.35 to 4.2.0 ([#2028](https://github.com/fastly/cli/pull/2028))
 
 ## [v18.0.0](https://github.com/fastly/cli/releases/tag/v18.0.0) (2026-12-10)
 
