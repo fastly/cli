@@ -21,6 +21,7 @@ import (
 	"github.com/fastly/kingpin"
 
 	"github.com/fastly/cli/pkg/api"
+	"github.com/fastly/cli/pkg/autoclonectx"
 	"github.com/fastly/cli/pkg/argparser"
 	"github.com/fastly/cli/pkg/auth"
 	"github.com/fastly/cli/pkg/commands"
@@ -194,6 +195,9 @@ var Init = func(args []string, stdin io.Reader) (*global.Data, error) {
 // io.Writer. All error-related information should be encoded into an error type
 // and returned to the caller. This includes usage text.
 func Exec(data *global.Data) error {
+	autoclonectx.Reset()
+	argparser.ResetJSONMode()
+
 	app := configureKingpin(data)
 	cmds := commands.Define(app, data)
 	command, commandName, err := processCommandInput(data, app, cmds)
@@ -206,6 +210,7 @@ func Exec(data *global.Data) error {
 	// (token expiry, profile mismatch) so they don't corrupt JSON output.
 	if slices.Contains(data.Args, "--json") {
 		data.Flags.JSON = true
+		argparser.SetJSONMode(true)
 	}
 
 	// We short-circuit the execution for specific cases:

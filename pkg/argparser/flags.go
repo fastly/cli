@@ -18,6 +18,7 @@ import (
 	"github.com/fastly/kingpin"
 
 	"github.com/fastly/cli/pkg/api"
+	"github.com/fastly/cli/pkg/autoclonectx"
 	"github.com/fastly/cli/pkg/env"
 	fsterr "github.com/fastly/cli/pkg/errors"
 	"github.com/fastly/cli/pkg/text"
@@ -297,11 +298,10 @@ func (ac *OptionalAutoClone) Parse(v *fastly.Version, sid string, verbose bool, 
 		if err != nil {
 			return nil, fmt.Errorf("error cloning service version: %w", err)
 		}
-		if verbose {
-			msg := "Service version %d is not editable, so it was automatically cloned because --autoclone is enabled. Now operating on version %d.\n\n"
-			format := fmt.Sprintf(msg, fastly.ToValue(v.Number), fastly.ToValue(version.Number))
-			text.Info(out, format)
-		}
+		autoclonectx.Record(fastly.ToValue(v.Number), fastly.ToValue(version.Number))
+		msg := "Service version %d is not editable, so it was automatically cloned because --autoclone is enabled. Now operating on version %d.\n\n"
+		format := fmt.Sprintf(msg, fastly.ToValue(v.Number), fastly.ToValue(version.Number))
+		text.Info(DiagnosticOut(out), format)
 		return version, nil
 	}
 

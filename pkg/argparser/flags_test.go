@@ -3,9 +3,11 @@ package argparser_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 
@@ -251,7 +253,7 @@ func TestOptionalAutoCloneParse(t *testing.T) {
 				}
 			}
 
-			verboseMode := true
+			verboseMode := c.expectEditable
 			v, err := acv.Parse(c.version, "123", verboseMode, buf, mock.API{
 				CloneVersionFn: cloneVersionResult(fastly.ToValue(c.version.Number) + 1),
 			})
@@ -279,6 +281,53 @@ func TestOptionalAutoCloneParse(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestOptionalAutoCloneParseJSONModeKeepsStdoutClean(t *testing.T) {
+	argparser.SetJSONMode(true)
+	t.Cleanup(func() {
+		argparser.ResetJSONMode()
+	})
+
+	version := &fastly.Version{
+		Number: new(1),
+		Locked: new(true),
+	}
+	acv := &argparser.OptionalAutoClone{
+		OptionalBool: argparser.OptionalBool{Value: true},
+	}
+
+	origStderr := os.Stderr
+	r, w, _ := os.Pipe()
+	os.Stderr = w
+
+	var stdout bytes.Buffer
+	v, err := acv.Parse(version, "123", false, &stdout, mock.API{
+		CloneVersionFn: cloneVersionResult(2),
+	})
+
+	os.Stderr = origStderr
+	w.Close()
+	var stderr bytes.Buffer
+	_, _ = io.Copy(&stderr, r)
+
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if stdout.Len() != 0 {
+		t.Fatalf("expected empty stdout in JSON mode, got: %q", stdout.String())
+	}
+	if !strings.Contains(stderr.String(), "automatically cloned") {
+		t.Fatalf("expected autoclone INFO on stderr, got: %q", stderr.String())
+	}
+
+	if err := json.NewEncoder(&stdout).Encode(map[string]int{"version": fastly.ToValue(v.Number)}); err != nil {
+		t.Fatalf("encode JSON: %v", err)
+	}
+	var parsed map[string]any
+	if err := json.Unmarshal(stdout.Bytes(), &parsed); err != nil {
+		t.Fatalf("stdout must be valid JSON after autoclone in JSON mode: %v\n%q", err, stdout.String())
 	}
 }
 

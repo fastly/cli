@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/fastly/cli/pkg/api/undocumented"
+	"github.com/fastly/cli/pkg/autoclonectx"
 	"github.com/fastly/cli/pkg/errors"
 	"github.com/fastly/cli/pkg/testutil"
 	"github.com/fastly/go-fastly/v19/fastly"
@@ -88,6 +90,7 @@ func TestDeduce(t *testing.T) {
 		},
 	} {
 		t.Run(testcase.name, func(t *testing.T) {
+			autoclonectx.Reset()
 			have := errors.Deduce(testcase.input)
 			testutil.AssertString(t, testcase.want.Error(), have.Error())
 			testutil.AssertString(t, testcase.want.Remediation, have.Remediation)
@@ -98,3 +101,36 @@ func TestDeduce(t *testing.T) {
 type isTemporary struct{ error }
 
 func (isTemporary) Temporary() bool { return true }
+
+func TestDeduceAutoCloneFailureRemediation(t *testing.T) {
+	autoclonectx.Reset()
+	t.Cleanup(autoclonectx.Reset)
+
+	autoclonectx.Record(1, 4)
+	err := fmt.Errorf("the Fastly API returned 400 Bad Request: Name can't be blank")
+	have := errors.Deduce(err)
+	want := errors.AutoCloneFailureRemediation(1, 4)
+	if !strings.Contains(have.Remediation, want) {
+		t.Fatalf("want remediation containing %q, have %q", want, have.Remediation)
+	}
+}
+
+func TestDeducePreservesExistingRemediationErrorWithAutoClone(t *testing.T) {
+	autoclonectx.Reset()
+	t.Cleanup(autoclonectx.Reset)
+
+	autoclonectx.Record(1, 4)
+	original := "Run `fastly compute build` to produce a Compute package."
+	inner := errors.RemediationError{
+		Inner:       fmt.Errorf("error uploading package"),
+		Remediation: original,
+	}
+	have := errors.Deduce(inner)
+	if !strings.Contains(have.Remediation, original) {
+		t.Fatalf("want original remediation preserved, have %q", have.Remediation)
+	}
+	want := errors.AutoCloneFailureRemediation(1, 4)
+	if !strings.Contains(have.Remediation, want) {
+		t.Fatalf("want remediation containing %q, have %q", want, have.Remediation)
+	}
+}

@@ -142,6 +142,18 @@ var AutoCloneRemediation = strings.Join([]string{
 	"Repeat the command with the --autoclone flag to allow the version to be cloned",
 }, " ")
 
+// AutoCloneFailureRemediation explains that --autoclone already created a draft version
+// before a subsequent API call failed.
+func AutoCloneFailureRemediation(sourceVersion, draftVersion int) string {
+	return fmt.Sprintf(
+		"The command failed after --autoclone created draft service version %d (cloned from version %d). "+
+			"Service versions cannot be undone; repeat the command on version %d with the correct arguments.",
+		draftVersion,
+		sourceVersion,
+		draftVersion,
+	)
+}
+
 // IDRemediation suggests an ID via --id flag should be provided.
 var IDRemediation = strings.Join([]string{
 	"Please provide one via the --id flag",
