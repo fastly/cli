@@ -196,6 +196,7 @@ var Init = func(args []string, stdin io.Reader) (*global.Data, error) {
 // and returned to the caller. This includes usage text.
 func Exec(data *global.Data) error {
 	autoclonectx.Reset()
+	argparser.ResetJSONMode()
 
 	app := configureKingpin(data)
 	cmds := commands.Define(app, data)
@@ -209,6 +210,7 @@ func Exec(data *global.Data) error {
 	// (token expiry, profile mismatch) so they don't corrupt JSON output.
 	if slices.Contains(data.Args, "--json") {
 		data.Flags.JSON = true
+		argparser.SetJSONMode(true)
 	}
 
 	// We short-circuit the execution for specific cases:

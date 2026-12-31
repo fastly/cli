@@ -28,7 +28,8 @@ type httpStatusError interface {
 func Deduce(err error) RemediationError {
 	var re RemediationError
 	if errors.As(err, &re) {
-		return re // assume the useful suggestion is already baked-in
+		re.Remediation = withAutoCloneRemediation(re.Remediation)
+		return re
 	}
 
 	var httpError *fastly.HTTPError

@@ -114,3 +114,23 @@ func TestDeduceAutoCloneFailureRemediation(t *testing.T) {
 		t.Fatalf("want remediation containing %q, have %q", want, have.Remediation)
 	}
 }
+
+func TestDeducePreservesExistingRemediationErrorWithAutoClone(t *testing.T) {
+	autoclonectx.Reset()
+	t.Cleanup(autoclonectx.Reset)
+
+	autoclonectx.Record(1, 4)
+	original := "Run `fastly compute build` to produce a Compute package."
+	inner := errors.RemediationError{
+		Inner:       fmt.Errorf("error uploading package"),
+		Remediation: original,
+	}
+	have := errors.Deduce(inner)
+	if !strings.Contains(have.Remediation, original) {
+		t.Fatalf("want original remediation preserved, have %q", have.Remediation)
+	}
+	want := errors.AutoCloneFailureRemediation(1, 4)
+	if !strings.Contains(have.Remediation, want) {
+		t.Fatalf("want remediation containing %q, have %q", want, have.Remediation)
+	}
+}
